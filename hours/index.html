@@ -68,6 +68,16 @@ header.top {
 .brand b { font-weight: 800; font-stretch: 112%; font-size: 19px; letter-spacing: -.02em; }
 .brand .label { color: var(--signal); }
 nav.tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+.acct { display: flex; align-items: center; gap: 10px; }
+.acct .label { font-size: 11px; }
+/* Sign-in gate */
+.gate { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: var(--gut); }
+.gate-card { width: min(420px, 100%); background: #fff; border-radius: var(--r); padding: 32px; display: grid; gap: 14px; box-shadow: 0 6px 24px rgba(16,17,20,.08); }
+.gate-card img { height: 30px; width: auto; }
+.gate-card h1 { margin: 0; font-family: var(--display); font-weight: 800; font-stretch: 118%; text-transform: uppercase; letter-spacing: -.035em; font-size: 40px; line-height: .9; color: var(--panel); }
+.gate-card p { margin: 0; color: var(--mute); }
+.gate-card .err { color: var(--danger); }
+.gate-card .small-link { font-size: 13px; color: var(--signal); }
 nav.tabs button {
   border: 0; background: transparent; padding: 8px 12px; border-radius: 9px; cursor: pointer;
   font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--signal);
@@ -257,7 +267,21 @@ footer.foot a:hover { color: var(--link-hover); }
 </head>
 <body>
 
-<div class="wrap">
+<div class="gate" id="gate" hidden>
+  <form class="gate-card" id="g-form" novalidate>
+    <img src="../imlerco_logo.png" alt="Imler + Co">
+    <span class="label">( Hours )</span>
+    <h1>Sign in</h1>
+    <p>Use your Imler+Co Studio admin login. Your hours sync across every device.</p>
+    <label class="field"><span>Email</span><input class="input" type="email" id="g-email" autocomplete="email" required></label>
+    <label class="field"><span>Password</span><input class="input" type="password" id="g-pass" autocomplete="current-password" required></label>
+    <p class="err" id="g-err" role="alert" hidden></p>
+    <button class="btn" type="submit" id="g-submit">Sign in</button>
+    <a class="small-link" href="https://imler-creative-client-portal.netlify.app/login">Forgot your password? Reset it in Studio</a>
+  </form>
+</div>
+
+<div class="wrap" hidden>
   <header class="top">
     <a class="brand" href="#track"><img src="../imlerco_logo.png" alt="Imler + Co"><span class="label">( Hours )</span></a>
     <nav class="tabs" role="tablist" aria-label="Sections">
@@ -265,6 +289,7 @@ footer.foot a:hover { color: var(--link-hover); }
       <button role="tab" data-tab="reports" aria-selected="false">Reports</button>
       <button role="tab" data-tab="clients" aria-selected="false">Clients</button>
     </nav>
+    <div class="acct"><span class="label" id="sync-label" aria-live="polite"></span><button class="btn ghost small" type="button" id="sign-out">Sign out</button></div>
   </header>
 
   <!-- TRACK -->
@@ -372,7 +397,7 @@ footer.foot a:hover { color: var(--link-hover); }
     </section>
     <section class="panel">
       <div class="sec-head"><div><span class="label">( Your data )</span><h2>Back up and restore</h2></div></div>
-      <p class="hint" style="margin:0 0 16px;max-width:62ch;padding-inline:4px">Everything is saved in this browser on this device. Download a backup now and then, and use it to move your hours to another computer.</p>
+      <p class="hint" style="margin:0 0 16px;max-width:62ch;padding-inline:4px">Your hours are saved to your Imler+Co account, so they're the same on every device. A backup file is still handy for your own records.</p>
       <div class="data-tools">
         <button class="btn ghost small" type="button" id="backup">Download backup</button>
         <label class="btn ghost small" for="restore-file">Restore from backup</label>
@@ -446,6 +471,7 @@ footer.foot a:hover { color: var(--link-hover); }
 
 <div class="toast" id="toast" role="status"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script>
 (() => {
   const KEY = "imler-hours-v1";
@@ -484,28 +510,92 @@ footer.foot a:hover { color: var(--link-hover); }
   const money = n => n.toLocaleString(undefined, { style: "currency", currency: "USD", maximumFractionDigits: n >= 1000 ? 0 : 2 });
 
   // ---------- state ----------
-  let S = load();
+  let S = blank();
   function blank() { return { clients: [], projects: [], entries: [], running: null, example: false }; }
-  function load() {
+  /** Data saved in this browser before Hours moved to Supabase (imported once on first sign-in). */
+  function legacyLocal() {
     try { const raw = localStorage.getItem(KEY); if (raw) return Object.assign(blank(), JSON.parse(raw)); } catch (e) {}
-    return seed();
+    return null;
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  // Every change goes through save(): keep a copy on this device for instant loading, then sync.
+  function save() {
+    if (!userId) return;
+    try { localStorage.setItem(cacheKey(), JSON.stringify(S)); } catch (e) {}
+    clearTimeout(syncT); syncT = setTimeout(sync, 500);
+  }
 
-  function seed() {
-    const s = blank(); s.example = true;
-    const c = (name) => { const o = { id: uid(), name }; s.clients.push(o); return o; };
-    const p = (client, name, rate) => { const o = { id: uid(), clientId: client.id, name, rate, archived: false }; s.projects.push(o); return o; };
-    const a = c("Vanderhall Motor Works"), b = c("Cedar City"), d = c("TAFI");
-    const p1 = p(a, "Spring campaign", 135), p2 = p(a, "Website UX audit", 135), p3 = p(b, "Brand guidelines", 110), p4 = p(d, "Packaging concepts", 120);
-    const today = new Date();
-    const log = [[0, p1, 2.25, "Campaign key visuals"], [0, p3, 1.0, "Logo lockup revisions"], [1, p2, 3.5, "Checkout flow review"], [1, p1, 1.5, "Client call + notes"],
-      [2, p4, 4.0, "Three concept directions"], [3, p3, 2.75, "Color + type pages"], [4, p2, 2.0, "Heuristic findings deck"], [6, p4, 1.25, "Dieline check"],
-      [8, p1, 3.0, "Storyboards"], [10, p3, 2.5, "Kickoff workshop"], [13, p2, 1.75, "Analytics review"]];
-    for (const [ago, proj, h, notes] of log) s.entries.push({ id: uid(), projectId: proj.id, date: ymd(addDays(today, -ago)), seconds: Math.round(h * 3600), notes, source: "manual" });
-    s.lastProjectId = p1.id;
-    return s;
+  // ---------- cloud sync (Supabase: same project and admin login as Imler+Co Studio) ----------
+  const sb = window.supabase.createClient("https://segclfoyyjcabeykgsiv.supabase.co", "sb_publishable_AjN7TaLRlD9zqsAIn_iiWw_x3bJrxY4", {
+    auth: { persistSession: true, autoRefreshToken: true, storageKey: "imler-hours-auth" },
+  });
+  let userId = null;
+  let synced = null; // the rows last confirmed in the database
+  let syncT = null, syncing = false, syncAgain = false;
+  const cacheKey = () => `${KEY}:${userId}`;
+  const setSync = t => { $("#sync-label").textContent = t; };
+
+  // App state -> table rows. Pulling then re-mapping gives identical rows, so diffs stay exact.
+  function rowsOf(st) {
+    return {
+      clients: st.clients.map(c => ({ id: c.id, name: c.name })),
+      projects: st.projects.map(p => ({ id: p.id, client_id: p.clientId, name: p.name, rate: Number(p.rate) || 0, archived: !!p.archived })),
+      entries: st.entries.map(e => ({
+        id: e.id, project_id: e.projectId, date: e.date, seconds: Math.max(0, Math.round(e.seconds || 0)),
+        notes: e.notes || "", source: e.source || "manual", started_at: e.start ? new Date(e.start).toISOString() : null,
+      })),
+      state: { running: st.running || null, last_project_id: st.lastProjectId || null },
+    };
   }
+  function diffRows(prev, next) {
+    const before = new Map(prev.map(r => [r.id, JSON.stringify(r)]));
+    const ids = new Set(next.map(r => r.id));
+    return { up: next.filter(r => before.get(r.id) !== JSON.stringify(r)), del: prev.filter(r => !ids.has(r.id)).map(r => r.id) };
+  }
+  async function sync() {
+    if (!userId) return;
+    if (syncing) { syncAgain = true; return; }
+    syncing = true; setSync("Saving…");
+    const next = rowsOf(S);
+    const prev = synced || { clients: [], projects: [], entries: [], state: {} };
+    try {
+      const now = new Date().toISOString();
+      const own = r => ({ ...r, user_id: userId, updated_at: now });
+      const ok = ({ error }) => { if (error) throw error; };
+      const dc = diffRows(prev.clients, next.clients), dp = diffRows(prev.projects, next.projects), de = diffRows(prev.entries, next.entries);
+      // Parents first on the way in, children first on the way out.
+      if (dc.up.length) ok(await sb.from("hours_clients").upsert(dc.up.map(own)));
+      if (dp.up.length) ok(await sb.from("hours_projects").upsert(dp.up.map(own)));
+      if (de.up.length) ok(await sb.from("hours_entries").upsert(de.up.map(own)));
+      if (de.del.length) ok(await sb.from("hours_entries").delete().eq("user_id", userId).in("id", de.del));
+      if (dp.del.length) ok(await sb.from("hours_projects").delete().eq("user_id", userId).in("id", dp.del));
+      if (dc.del.length) ok(await sb.from("hours_clients").delete().eq("user_id", userId).in("id", dc.del));
+      if (JSON.stringify(prev.state) !== JSON.stringify(next.state)) ok(await sb.from("hours_state").upsert(own(next.state)));
+      synced = next; setSync("Saved");
+    } catch (e) {
+      console.error("Hours sync failed", e);
+      setSync("Not saved yet · retrying");
+      clearTimeout(syncT); syncT = setTimeout(sync, 5000);
+    } finally {
+      syncing = false;
+      if (syncAgain) { syncAgain = false; sync(); }
+    }
+  }
+  async function pull() {
+    const q = t => sb.from(t).select("*").eq("user_id", userId);
+    const [c, p, e, st] = await Promise.all([
+      q("hours_clients").order("name"), q("hours_projects").order("name"),
+      q("hours_entries").order("date").order("started_at", { nullsFirst: true }), q("hours_state").maybeSingle(),
+    ]);
+    for (const r of [c, p, e, st]) if (r.error) throw r.error;
+    const out = blank();
+    out.clients = c.data.map(r => ({ id: r.id, name: r.name }));
+    out.projects = p.data.map(r => ({ id: r.id, clientId: r.client_id, name: r.name, rate: Number(r.rate), archived: !!r.archived }));
+    out.entries = e.data.map(r => ({ id: r.id, projectId: r.project_id, date: r.date, seconds: r.seconds, notes: r.notes, source: r.source, ...(r.started_at ? { start: Date.parse(r.started_at) } : {}) }));
+    out.running = st.data?.running ?? null;
+    if (st.data?.last_project_id) out.lastProjectId = st.data.last_project_id;
+    return out;
+  }
+
 
   const client = id => S.clients.find(c => c.id === id);
   const project = id => S.projects.find(p => p.id === id);
@@ -856,10 +946,70 @@ footer.foot a:hover { color: var(--link-hover); }
   }
   wireNewOption($("#t-project")); wireNewOption($("#m-project"));
   // keep tabs in sync if the app is open in two windows
-  window.addEventListener("storage", e => { if (e.key === KEY) { S = load(); renderAll(); } });
+  window.addEventListener("storage", e => {
+    if (!userId || e.key !== cacheKey() || !e.newValue) return;
+    try { S = Object.assign(blank(), JSON.parse(e.newValue)); renderAll(); } catch (err) {}
+  });
+
+  // ---------- sign in ----------
+  function showGate(message) {
+    $(".wrap").hidden = true; $("#gate").hidden = false;
+    $("#g-err").hidden = !message; $("#g-err").textContent = message || "";
+    $("#g-submit").disabled = false; $("#g-submit").textContent = "Sign in";
+  }
+  async function start(session) {
+    const { data: isAdmin } = await sb.rpc("has_role", { _user_id: session.user.id, _role: "admin" });
+    if (!isAdmin) { await sb.auth.signOut(); showGate("This account doesn't have access to Hours."); return; }
+    userId = session.user.id;
+    $("#gate").hidden = true; $(".wrap").hidden = false;
+    // Paint this device's last copy right away, then load the real data.
+    try { const raw = localStorage.getItem(cacheKey()); if (raw) { S = Object.assign(blank(), JSON.parse(raw)); renderAll(); } } catch (e) {}
+    showTab((location.hash || "").slice(1));
+    setSync("Loading…");
+    try {
+      const remote = await pull();
+      const legacy = legacyLocal();
+      const remoteEmpty = !remote.clients.length && !remote.entries.length;
+      if (remoteEmpty && legacy && !legacy.example && (legacy.clients.length || legacy.entries.length)) {
+        // First sign-in: move this browser's existing hours into the account.
+        S = legacy; synced = null;
+        await sync();
+        if (synced) {
+          try { localStorage.setItem(`${KEY}:imported-backup`, localStorage.getItem(KEY)); localStorage.removeItem(KEY); } catch (e) {}
+          toast(`Imported ${S.entries.length} entries from this browser`);
+        }
+      } else {
+        S = remote; synced = rowsOf(S);
+        try { localStorage.setItem(cacheKey(), JSON.stringify(S)); } catch (e) {}
+        setSync("Saved");
+      }
+      renderAll();
+    } catch (e) {
+      console.error("Hours load failed", e);
+      setSync("Offline · showing this device's copy");
+    }
+  }
+  $("#g-form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const email = $("#g-email").value.trim(), password = $("#g-pass").value;
+    if (!email || !password) { showGate("Enter your email and password."); return; }
+    $("#g-submit").disabled = true; $("#g-submit").textContent = "Signing in…";
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if (error || !data.session) { showGate("Email or password is incorrect."); return; }
+    $("#g-pass").value = "";
+    start(data.session);
+  });
+  $("#sign-out").addEventListener("click", async () => {
+    clearTimeout(syncT);
+    if (synced && JSON.stringify(rowsOf(S)) !== JSON.stringify(synced)) await sync();
+    await sb.auth.signOut();
+    try { localStorage.removeItem(cacheKey()); } catch (e) {}
+    userId = null; synced = null; S = blank(); renderAll();
+    showGate();
+  });
 
   renderAll();
-  showTab((location.hash || "").slice(1));
+  sb.auth.getSession().then(({ data }) => (data.session ? start(data.session) : showGate()));
 })();
 </script>
 </body>
