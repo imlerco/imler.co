@@ -270,7 +270,7 @@ footer.foot a:hover { color: var(--link-hover); }
 <div class="gate" id="gate" hidden>
   <form class="gate-card" id="g-form" novalidate>
     <img src="../imlerco_logo.png" alt="Imler + Co">
-    <span class="label">( Hours )</span>
+    <span class="label">Hours</span>
     <h1>Sign in</h1>
     <p>Use your Imler+Co Studio admin login. Your hours sync across every device.</p>
     <label class="field"><span>Email</span><input class="input" type="email" id="g-email" autocomplete="email" required></label>
@@ -283,7 +283,7 @@ footer.foot a:hover { color: var(--link-hover); }
 
 <div class="wrap" hidden>
   <header class="top">
-    <a class="brand" href="#track"><img src="../imlerco_logo.png" alt="Imler + Co"><span class="label">( Hours )</span></a>
+    <a class="brand" href="#track"><img src="../imlerco_logo.png" alt="Imler + Co"><span class="label">Hours</span></a>
     <nav class="tabs" role="tablist" aria-label="Sections">
       <button role="tab" data-tab="track" aria-selected="true">Track</button>
       <button role="tab" data-tab="reports" aria-selected="false">Reports</button>
@@ -295,7 +295,7 @@ footer.foot a:hover { color: var(--link-hover); }
   <!-- TRACK -->
   <div data-view="track">
     <div class="hero" id="hero">
-      <div class="status"><span class="dot"></span><span class="label" id="status-label">( Not running )</span></div>
+      <div class="status"><span class="dot"></span><span class="label" id="status-label">Not running</span></div>
       <p class="clock" id="clock" aria-live="off">0:00<span class="sec">:00</span></p>
       <div class="timer-form">
         <label class="field"><span>Client / project</span>
@@ -318,7 +318,7 @@ footer.foot a:hover { color: var(--link-hover); }
 
     <section class="panel">
       <div class="sec-head">
-        <div><span class="label">( Add time )</span><h2>Forgot to hit start? <em class="s">Log it.</em></h2></div>
+        <div><span class="label">Add time</span><h2>Forgot to hit start? <em class="s">Log it.</em></h2></div>
       </div>
       <div class="box">
       <form class="manual" id="m-form" novalidate>
@@ -335,7 +335,7 @@ footer.foot a:hover { color: var(--link-hover); }
 
     <section class="panel">
       <div class="sec-head">
-        <div><span class="label">( Recent )</span><h2>Logged time</h2></div>
+        <div><span class="label">Recent</span><h2>Logged time</h2></div>
         <button class="link" type="button" data-goto="reports">See all in Reports</button>
       </div>
       <div id="recent"></div>
@@ -350,7 +350,7 @@ footer.foot a:hover { color: var(--link-hover); }
   <div data-view="reports" hidden>
     <section class="panel">
       <div class="sec-head">
-        <div><span class="label">( Reports )</span><h2>Where the hours <em class="s">went.</em></h2></div>
+        <div><span class="label">Reports</span><h2>Where the hours <em class="s">went.</em></h2></div>
         <button class="btn ghost small" type="button" id="export-csv">Export CSV</button>
       </div>
       <div class="filters">
@@ -380,7 +380,7 @@ footer.foot a:hover { color: var(--link-hover); }
       </table></div>
     </section>
     <section class="panel">
-      <div class="sec-head"><div><span class="label">( Detail )</span><h2>Every entry in this period</h2></div></div>
+      <div class="sec-head"><div><span class="label">Detail</span><h2>Every entry in this period</h2></div></div>
       <div id="r-entries"></div>
     </section>
   </div>
@@ -388,7 +388,7 @@ footer.foot a:hover { color: var(--link-hover); }
   <!-- CLIENTS -->
   <div data-view="clients" hidden>
     <section class="panel">
-      <div class="sec-head"><div><span class="label">( Clients )</span><h2>Who you're <em class="s">working</em> for.</h2></div></div>
+      <div class="sec-head"><div><span class="label">Clients</span><h2>Who you're <em class="s">working</em> for.</h2></div></div>
       <form class="add-client" id="c-form" novalidate>
         <input class="input" id="c-name" placeholder="New client name" autocomplete="off" aria-label="New client name">
         <button class="btn" type="submit">Add client</button>
@@ -396,7 +396,7 @@ footer.foot a:hover { color: var(--link-hover); }
       <div class="clients" id="clients"></div>
     </section>
     <section class="panel">
-      <div class="sec-head"><div><span class="label">( Your data )</span><h2>Back up and restore</h2></div></div>
+      <div class="sec-head"><div><span class="label">Your data</span><h2>Back up and restore</h2></div></div>
       <p class="hint" style="margin:0 0 16px;max-width:62ch;padding-inline:4px">Your hours are saved to your Imler+Co account, so they're the same on every device. A backup file is still handy for your own records.</p>
       <div class="data-tools">
         <button class="btn ghost small" type="button" id="backup">Download backup</button>
@@ -639,8 +639,8 @@ footer.foot a:hover { color: var(--link-hover); }
     $("#t-discard").hidden = !on;
     if (on) {
       const st = new Date(S.running.start);
-      $("#status-label").textContent = `( Running since ${st.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })} )`;
-    } else $("#status-label").textContent = "( Not running )";
+      $("#status-label").textContent = `Running since ${st.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
+    } else $("#status-label").textContent = "Not running";
     fillProjectSelect($("#t-project"), on ? S.running.projectId : S.lastProjectId);
     if (on && document.activeElement !== $("#t-notes")) $("#t-notes").value = S.running.notes || "";
     renderClock();
