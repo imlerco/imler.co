@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>imler.co Growth Monitor</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Weekly monitor of whether imler.co is turning visits into project requests.">
+  <link rel="stylesheet" href="https://use.typekit.net/dma4zju.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top wrap">
+    <a class="logo" href="https://imler.co/" aria-label="IMLER + CO home"><i>i</i>IMLER + CO</a>
+    <div class="top-actions">
+      <span class="label" id="refreshed" aria-live="polite">Loading data…</span>
+      <button class="btn" id="refresh" type="button">Refresh data</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="label on-ink">Growth Monitor</p>
+      <h1>Is imler.co bringing in project requests?</h1>
+      <p class="lede" id="period">Reading the latest numbers from the source sheet.</p>
+      <div class="summary" id="summary" aria-live="polite"></div>
+    </section>
+
+    <div class="banner" id="banner" hidden></div>
+
+    <section aria-labelledby="kpi-h">
+      <div class="section-head">
+        <h2 id="kpi-h">Key measures</h2>
+        <p class="label" id="window-note"></p>
+      </div>
+      <div class="kpis" id="kpis"></div>
+    </section>
+
+    <section class="detail card" id="detail" hidden aria-live="polite"></section>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="section-head"><h2>Funnel</h2><p class="label" id="funnel-note"></p></div>
+        <div id="funnel" class="funnel"></div>
+      </div>
+      <div class="card">
+        <div class="section-head"><h2>Weekly trend</h2><p class="label">Hover a point for values</p></div>
+        <div class="legend"><span class="key k1"></span>Site users <span class="key k2"></span>Start-form clicks <span class="key k3"></span>Requests (Studio)</div>
+        <div id="trend" class="trend"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-head"><h2>Case study views</h2><p class="label" id="cs-note"></p></div>
+      <div id="cases"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-head"><h2>Weekly data</h2><p class="label">Click a column to sort</p></div>
+      <div class="table-scroll" id="weekly"></div>
+    </section>
+
+    <section class="card notes">
+      <h2>Data notes</h2>
+      <p class="conflict"><strong>Leads (GA) vs. Requests (Studio).</strong> Both count submitted project requests, but they are measured in different places. Requests (Studio) are counted on the server when a request is saved, so every real request is included. Leads (GA) are counted by Google Analytics in the visitor's browser, so visitors with ad blockers or tracking protection are missed. This monitor uses <strong>Requests (Studio)</strong> for the lead count and lead rate. <span id="gap"></span></p>
+      <dl id="notes"></dl>
+      <p class="label">Source: <a id="source" href="#" target="_blank" rel="noopener">imler.co Growth Monitor Data (Google Sheet)</a></p>
+    </section>
+  </main>
+
+  <footer class="wrap foot label">Built for IMLER + CO. Numbers are weekly counts entered from Google Analytics, Studio, Instagram and LinkedIn. No personal data.</footer>
+
+  <div class="tip" id="tip" role="status" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
