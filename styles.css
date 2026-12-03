@@ -77,7 +77,6 @@ h1 em{font-style:normal;color:transparent;-webkit-text-stroke:1.5px #F4F3EF}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#46D38A;margin-right:8px;box-shadow:0 0 0 4px rgba(70,211,138,.15)}
 @keyframes slide{to{transform:translateX(-50%)}}
 
-
 /* ---------- CLIENTS ---------- */
 .clients{padding-block:clamp(40px,6vw,72px);overflow:hidden}
 .clients .label{text-align:center;margin-bottom:22px}
@@ -124,15 +123,15 @@ h2{font-family:var(--display);font-weight:700;font-stretch:108%;letter-spacing:-
 .svc-intro p{color:#B9BAC1;max-width:46ch;margin:0;font-size:17px}
 .svc{border-top:1px solid var(--line-ink)}
 .svc details{border-bottom:1px solid var(--line-ink)}
-.svc summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:clamp(14px,3vw,40px);align-items:center;padding-block:clamp(18px,2.4vw,28px)}
+.svc summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:clamp(14px,3vw,40px);align-items:center;padding-block:clamp(18px,2.4vw,28px)}
 .svc summary::-webkit-details-marker{display:none}
-.svc .idx{font-family:var(--mono);font-size:12px;color:var(--mute-ink)}
+
 .svc h3{font-family:var(--display);font-weight:600;font-stretch:112%;letter-spacing:-.025em;font-size:clamp(26px,3.6vw,54px);margin:0;line-height:1;transition:color .25s}
 .svc summary:hover h3{color:var(--signal-hot)}
 .plus{width:40px;height:40px;border-radius:50%;border:1px solid var(--line-ink);display:grid;place-items:center;transition:transform .3s,background .3s}
 .plus::before{content:"+";font-family:var(--mono);font-size:18px}
 details[open] .plus{transform:rotate(45deg);background:var(--signal);border-color:var(--signal)}
-.svc-body{display:grid;grid-template-columns:1fr 1fr;gap:28px;padding:0 0 30px clamp(40px,6vw,76px)}
+.svc-body{display:grid;grid-template-columns:1fr 1fr;gap:28px;padding:0 0 30px}
 .svc-body p{margin:0;color:#C9CAD0;max-width:48ch}
 .caps{display:flex;flex-wrap:wrap;gap:6px;align-content:start}
 .caps span{font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;padding:7px 11px;border:1px solid var(--line-ink);border-radius:8px;color:#DADBE0}
