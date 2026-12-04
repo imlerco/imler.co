@@ -74,11 +74,11 @@ const FIELDS = ["users", "sessions", "clicks", "formVisits", "leadsGa", "request
 
 function readWeekly(rows) {
   const head = rows[0].map((h) => h.trim().toLowerCase());
-  const col = (name) => head.indexOf(name.toLowerCase());
+  const col = (...names) => { for (const n of names) { const i = head.indexOf(n.toLowerCase()); if (i >= 0) return i; } return -1; };
   const map = {
     week: col("Week of (Mon)"), users: col("Site users"), sessions: col("Sessions"), clicks: col("Start-form clicks"),
     formVisits: col("Form visits"), leadsGa: col("Leads (GA)"), requests: col("Requests (Studio)"),
-    ig: col("Instagram followers"), li: col("LinkedIn followers"), note: col("Notes"),
+    ig: col("Instagram followers"), li: col("LinkedIn profile viewers (90 days)", "LinkedIn profile viewers", "LinkedIn followers"), note: col("Notes"),
   };
   const missing = Object.entries(map).filter(([, i]) => i < 0).map(([k]) => k);
   if (missing.length) throw new Error(`The Weekly tab is missing columns: ${missing.join(", ")}.`);
@@ -119,7 +119,7 @@ function demoData() {
   const users = [96, 142, 131, 168, 155, 190], req = [0, 1, 1, 2, 1, 3], ga = [0, 1, 0, 2, 1, 2];
   users.forEach((u, i) => {
     weekly.push({ week: addDays(start, i * 7), users: u, sessions: Math.round(u * 1.3), clicks: Math.round(u * 0.055), formVisits: Math.round(u * 0.05) + 1,
-      leadsGa: ga[i], requests: req[i], ig: 412 + i * 9, li: 1180 + i * 6, note: i === 0 ? "Partial week" : "", hasData: true });
+      leadsGa: ga[i], requests: req[i], ig: 412 + i * 9, li: 96 + i * 11, note: i === 0 ? "Partial week" : "", hasData: true });
     caseWeeks.push({ week: addDays(start, i * 7), views: [22, 15, 18, 9, 6, 11, 4, 14].map((v) => v + i * 2) });
   });
   return {
@@ -132,7 +132,7 @@ function demoData() {
       click_rate: { name: "Click rate", measured: "Start-form clicks / site users, last 4 full weeks", green: 0.05, yellow: 0.03, unit: "percent" },
       lead_rate: { name: "Lead rate", measured: "Requests (Studio) / site users, last 4 full weeks", green: 0.015, yellow: 0.0075, unit: "percent" },
       ig_growth: { name: "Instagram followers gained", measured: "Latest count minus the count 4 weeks earlier", green: 40, yellow: 15, unit: "count" },
-      li_growth: { name: "LinkedIn followers gained", measured: "Latest count minus the count 4 weeks earlier", green: 30, yellow: 10, unit: "count" },
+      li_viewers: { name: "LinkedIn profile viewers", measured: "Latest 90-day profile viewer count", green: 150, yellow: 75, unit: "count" },
     },
     notes: [{ topic: "Sample data", text: "These numbers are made up to preview the layout. Remove ?demo from the address to see the real sheet." }],
   };
@@ -182,7 +182,10 @@ function buildKpis(d) {
 
   const users = sum(win, "users"), clicks = sum(win, "clicks"), requests = sum(win, "requests");
   const pUsers = sum(prev, "users"), pClicks = sum(prev, "clicks"), pReq = sum(prev, "requests");
-  const ig = growth(all, win, "ig"), li = growth(all, win, "li");
+  const ig = growth(all, win, "ig");
+  // LinkedIn reports profile viewers as a rolling 90-day total, so the KPI is the latest reading.
+  const liRows = win.filter((r) => r.li != null), liLast = liRows[liRows.length - 1];
+  const liPrev = prev.filter((r) => r.li != null).pop();
 
   const k = [
     { key: "site_users", field: "users", value: users, prev: comparable && pUsers != null ? pUsers * pace : null, t: scaled(T.site_users, scale), kind: "count",
@@ -197,8 +200,8 @@ function buildKpis(d) {
       calc: () => `${fmtInt(requests)} requests ÷ ${fmtInt(users)} site users = ${fmtPct(ratio(requests, users), 2)}` },
     { key: "ig_growth", field: "ig", value: ig && ig.value, prev: null, t: ig ? scaled(T.ig_growth, ig.weeks / WINDOW) : T.ig_growth, kind: "growth", g: ig,
       calc: () => ig ? `${fmtInt(ig.to.ig)} (week of ${fmtDate(ig.to.week)}) − ${fmtInt(ig.from.ig)} (week of ${fmtDate(ig.from.week)}) = ${fmtInt(ig.value)} over ${ig.weeks} week${ig.weeks > 1 ? "s" : ""}` : "Needs follower counts from at least 2 weeks." },
-    { key: "li_growth", field: "li", value: li && li.value, prev: null, t: li ? scaled(T.li_growth, li.weeks / WINDOW) : T.li_growth, kind: "growth", g: li,
-      calc: () => li ? `${fmtInt(li.to.li)} (week of ${fmtDate(li.to.week)}) − ${fmtInt(li.from.li)} (week of ${fmtDate(li.from.week)}) = ${fmtInt(li.value)} over ${li.weeks} week${li.weeks > 1 ? "s" : ""}` : "Needs follower counts from at least 2 weeks." },
+    { key: "li_viewers", field: "li", value: liLast ? liLast.li : null, prev: liPrev ? liPrev.li : null, t: T.li_viewers, kind: "level",
+      calc: () => liLast ? `${fmtInt(liLast.li)} profile viewers over the 90 days before the week of ${fmtDate(liLast.week)} (LinkedIn's rolling total)` : "Enter LinkedIn profile viewers in the Weekly tab." },
   ];
   k.forEach((x) => {
     x.name = (T[x.key] && T[x.key].name) || x.key;
@@ -221,6 +224,11 @@ function deltaHtml(x) {
     return `<span class="delta ${cls}">${pts >= 0 ? "▲" : "▼"} ${Math.abs(pts).toFixed(2)} pts vs prior ${state.prev.length} wk${state.prev.length > 1 ? "s" : ""}</span>`;
   }
   if (!x.prev) return `<span class="delta flat">Prior period was 0</span>`;
+  if (x.kind === "level") {
+    const p = (x.value - x.prev) / x.prev;
+    const cls = p > 0.005 ? "up" : p < -0.005 ? "down" : "flat";
+    return `<span class="delta ${cls}">${p >= 0 ? "▲" : "▼"} ${Math.abs(p * 100).toFixed(0)}% vs earlier reading</span>`;
+  }
   const p = (x.value - x.prev) / x.prev;
   const cls = p > 0.005 ? "up" : p < -0.005 ? "down" : "flat";
   return `<span class="delta ${cls}">${p >= 0 ? "▲" : "▼"} ${Math.abs(p * 100).toFixed(0)}% vs prior ${state.prev.length} wk${state.prev.length > 1 ? "s" : ""}${state.pace !== 1 ? " (weekly pace)" : ""}</span>`;
@@ -255,7 +263,7 @@ function renderDetail() {
   const x = state.k.find((y) => y.key === openKey);
   if (!x) { el.hidden = true; return; }
   const rows = state.d.weekly.slice(-12).map((r) => `<tr><td>${fmtDateY(r.week)}</td><td>${fmtInt(r[x.field])}</td>${x.kind === "rate" ? `<td>${fmtInt(r.users)}</td><td>${r.users ? x.fmt((r[x.field] ?? 0) / r.users) : "–"}</td>` : ""}<td>${state.win.includes(r) ? "Yes" : ""}</td></tr>`).join("");
-  const label = { users: "Site users", clicks: "Start-form clicks", requests: "Requests (Studio)", ig: "Instagram followers", li: "LinkedIn followers" }[x.field];
+  const label = { users: "Site users", clicks: "Start-form clicks", requests: "Requests (Studio)", ig: "Instagram followers", li: "LinkedIn profile viewers (90 days)" }[x.field];
   el.hidden = false;
   el.innerHTML = `
     <button class="btn close" type="button" id="close-detail">Close</button>
@@ -403,7 +411,7 @@ function renderWeekly() {
     { key: "clickRate", label: "Click rate", show: (r) => fmtPct(r.clickRate) },
     { key: "leadRate", label: "Lead rate", show: (r) => fmtPct(r.leadRate, 2) },
     { key: "ig", label: "Instagram", show: (r) => fmtInt(r.ig) },
-    { key: "li", label: "LinkedIn", show: (r) => fmtInt(r.li) },
+    { key: "li", label: "LinkedIn viewers", show: (r) => fmtInt(r.li) },
     { key: "note", label: "Notes", show: (r) => esc(r.note) || "–" },
   ], rows, { col: "weekTs", dir: "descending" });
 }
