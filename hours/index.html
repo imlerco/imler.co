@@ -68,8 +68,31 @@ header.top {
 .brand b { font-weight: 800; font-stretch: 112%; font-size: 19px; letter-spacing: -.02em; }
 .brand .label { color: var(--signal); }
 nav.tabs { display: flex; gap: 4px; flex-wrap: wrap; }
-.acct { display: flex; align-items: center; gap: 10px; }
-.acct .label { font-size: 11px; }
+/* Desktop: menu items sit inline in the bar. Mobile (below): they fold into a hamburger menu. */
+.top { justify-content: flex-start; }
+.menu { display: contents; }
+.brand { order: 0; margin-right: auto; }
+nav.tabs { order: 1; }
+.top .sync { order: 2; font-size: 11px; margin-left: 10px; }
+#sign-out { order: 3; }
+.menu-btn { display: none; order: 4; width: 44px; height: 44px; border: 0; border-radius: 11px; background: transparent; color: var(--ink); cursor: pointer; place-items: center; }
+.menu-btn:hover { background: rgba(0,90,98,.08); }
+.menu-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.menu-btn path { transition: transform .2s, opacity .2s; transform-box: fill-box; transform-origin: center; }
+.menu-btn[aria-expanded="true"] .l1 { transform: translateY(5px) rotate(45deg); }
+.menu-btn[aria-expanded="true"] .l2 { opacity: 0; }
+.menu-btn[aria-expanded="true"] .l3 { transform: translateY(-5px) rotate(-45deg); }
+@media (max-width: 760px) {
+  .top { flex-wrap: wrap; padding: 8px 8px 8px 16px; }
+  .menu-btn { display: grid; }
+  .top .sync { margin-left: auto; }
+  .brand { margin-right: 0; }
+  .menu { display: none; order: 5; flex-basis: 100%; flex-direction: column; gap: 6px; padding: 8px 8px 6px 0; border-top: 1px solid rgba(16,17,20,.08); margin-top: 4px; }
+  .menu.open { display: flex; }
+  .menu nav.tabs { flex-direction: column; gap: 2px; }
+  .menu nav.tabs button { text-align: left; padding: 14px 12px; }
+  .menu #sign-out { align-self: flex-start; margin-top: 4px; }
+}
 /* Sign-in gate */
 .gate { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: var(--gut); }
 .gate-card { width: min(420px, 100%); background: #fff; border-radius: var(--r); padding: 32px; display: grid; gap: 14px; box-shadow: 0 6px 24px rgba(16,17,20,.08); }
@@ -125,8 +148,8 @@ nav.tabs button[aria-selected="true"] { background: var(--ink); color: #F4F3EF; 
   -webkit-mask-image: radial-gradient(70% 60% at 50% 40%, #000, transparent 80%); mask-image: radial-gradient(70% 60% at 50% 40%, #000, transparent 80%); }
 .hero .label { color: var(--mute-ink); letter-spacing: .14em; }
 .clock {
-  margin: 0; font-weight: 800; font-stretch: 118%; letter-spacing: -.04em; line-height: .85;
-  font-size: clamp(64px, 14.5vw, 176px); font-variant-numeric: tabular-nums; color: #F4F3EF;
+  margin: 0; font-weight: 800; font-stretch: 118%; letter-spacing: .02em; line-height: .85;
+  font-size: clamp(56px, 14vw, 176px); font-variant-numeric: tabular-nums; color: #F4F3EF;
 }
 .clock .sec { color: transparent; -webkit-text-stroke: 1.5px #F4F3EF; }
 .running .clock .sec { -webkit-text-stroke-color: var(--signal-hot); }
@@ -284,12 +307,18 @@ footer.foot a:hover { color: var(--link-hover); }
 <div class="wrap" hidden>
   <header class="top">
     <a class="brand" href="#track"><img src="../imlerco_logo.png" alt="Imler + Co"><span class="label">Hours</span></a>
-    <nav class="tabs" role="tablist" aria-label="Sections">
-      <button role="tab" data-tab="track" aria-selected="true">Track</button>
-      <button role="tab" data-tab="reports" aria-selected="false">Reports</button>
-      <button role="tab" data-tab="clients" aria-selected="false">Clients</button>
-    </nav>
-    <div class="acct"><span class="label" id="sync-label" aria-live="polite"></span><button class="btn ghost small" type="button" id="sign-out">Sign out</button></div>
+    <div class="menu" id="menu">
+      <nav class="tabs" role="tablist" aria-label="Sections">
+        <button role="tab" data-tab="track" aria-selected="true">Track</button>
+        <button role="tab" data-tab="reports" aria-selected="false">Reports</button>
+        <button role="tab" data-tab="clients" aria-selected="false">Clients</button>
+      </nav>
+      <button class="btn ghost small" type="button" id="sign-out">Sign out</button>
+    </div>
+    <span class="label sync" id="sync-label" aria-live="polite"></span>
+    <button class="menu-btn" type="button" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg>
+    </button>
   </header>
 
   <!-- TRACK -->
@@ -999,6 +1028,13 @@ footer.foot a:hover { color: var(--link-hover); }
     $("#g-pass").value = "";
     start(data.session);
   });
+  // Mobile hamburger menu
+  const menuBtn = $("#menu-btn"), menu = $("#menu");
+  const setMenu = (open) => { menu.classList.toggle("open", open); menuBtn.setAttribute("aria-expanded", String(open)); };
+  menuBtn.addEventListener("click", () => setMenu(!menu.classList.contains("open")));
+  menu.querySelectorAll("button").forEach(b => b.addEventListener("click", () => setMenu(false)));
+  document.addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
+
   $("#sign-out").addEventListener("click", async () => {
     clearTimeout(syncT);
     if (synced && JSON.stringify(rowsOf(S)) !== JSON.stringify(synced)) await sync();
