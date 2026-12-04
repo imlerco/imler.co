@@ -2,10 +2,12 @@
    Reads the "imler.co Growth Monitor Data" Google Sheet live (tabs: Weekly, Case Studies, Targets, Notes)
    and shows the last 4 weeks of data against the targets on the Targets tab.
    Rules:
-   - A week counts once it has any number entered. The window is the latest 4 such weeks.
+   - A week counts once it has any number entered. KPIs use the latest 4 finished weeks (Monday + 7 days has passed);
+     the current week shows in the trend and table only. Before any week has finished, all weeks are used.
    - Count KPIs are summed over the window. If fewer than 4 weeks have data, their targets are scaled to the weeks available.
    - Rates are window totals divided (not an average of weekly rates). Rates are never scaled.
-   - Follower growth is the latest count minus the count just before the window (or the first count in the window).
+   - Instagram growth is the latest count minus the count just before the window (or the first count in the window).
+   - LinkedIn profile viewers is LinkedIn's rolling 90-day total, so its KPI is the latest reading, compared with the previous period's last reading.
    - Status: at or above "Green at or above" is On track; at or above "Yellow at or above" is Watch; below that is Needs attention. */
 
 const SHEET_ID = "1Xa38SSmDlLfdtYl-J-VRk8SmulAT6BsXjQYEbyUKUy4";
