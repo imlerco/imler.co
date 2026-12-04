@@ -30,6 +30,7 @@ h2{font-size:22px}
 .hero{position:relative;background:var(--panel);color:#F4F3EF;border-radius:var(--r);padding:clamp(28px,5vw,56px);overflow:hidden;isolation:isolate}
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 70% at 85% 110%,rgba(var(--glow),.35),transparent 70%)}
 .hero h1{font-size:clamp(30px,4.6vw,54px);line-height:1.04;max-width:16ch;margin:10px 0 14px}
+.purpose{color:#F4F3EF;font-size:clamp(17px,1.6vw,20px);line-height:1.45;max-width:60ch;margin:0 0 10px}
 .lede{color:var(--mute-ink);margin:0 0 22px;font-size:17px}
 .summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .q{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 16px}
@@ -113,7 +114,7 @@ td.empty{color:var(--mute)}
   .top-actions .btn,.tip{display:none}
   .hero{background:#fff;color:var(--ink);border:1px solid var(--line)}
   .hero::before{display:none}
-  .lede,.q .label,.on-ink{color:var(--mute)}
+  .lede,.purpose,.q .label,.on-ink{color:var(--mute)}
   .q{background:#fff;border-color:var(--line)}
   .card,.kpi{box-shadow:none;border:1px solid var(--line);break-inside:avoid}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
