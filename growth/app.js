@@ -165,8 +165,13 @@ function growth(all, win, field) {
 
 function buildKpis(d) {
   const all = d.weekly;
-  const win = all.slice(-WINDOW);
-  const prev = all.slice(-WINDOW * 2, -WINDOW);
+  // Only finished weeks (Monday + 7 days has passed) count toward the KPIs; the current week
+  // still shows in the trend and table. Before any week has finished, use what there is.
+  const today = new Date();
+  const full = all.filter((r) => addDays(r.week, 7) <= today);
+  const base = full.length ? full : all;
+  const win = base.slice(-WINDOW);
+  const prev = base.slice(-WINDOW * 2, -WINDOW);
   const scale = win.length / WINDOW;
   const comparable = prev.length > 0 && win.length > 0;
   // Earlier period scaled to the same number of weeks, so a shorter history still compares weekly pace.
@@ -290,7 +295,8 @@ function renderSummary() {
     <div class="q"><p class="label">On track?</p><p><strong>${green} of ${measured.length} on track</strong>${measured.length < k.length ? `${k.length - measured.length} measure${k.length - measured.length > 1 ? "s need" : " needs"} more data.` : "All measures have data."}</p></div>
     <div class="q"><p class="label">What's changing</p><p>${change}</p></div>
     <div class="q"><p class="label">Needs attention</p><p>${red.length ? `<strong>${red.length} in the red</strong>${red.map((x) => esc(x.name)).join(", ")}.` : "<strong>Nothing in the red</strong>No measure is below its Watch level."}</p></div>`;
-  $("window-note").textContent = state.scale < 1 ? `Count targets scaled to ${win.length} of 4 weeks` : "Last 4 weeks with data";
+  const inProgress = state.d.weekly.length > 0 && !win.includes(state.d.weekly[state.d.weekly.length - 1]);
+  $("window-note").textContent = (state.scale < 1 ? `Count targets scaled to ${win.length} of 4 weeks` : "Last 4 full weeks") + (inProgress ? " · current week in progress" : "");
 }
 
 function renderFunnel() {
