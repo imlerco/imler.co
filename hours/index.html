@@ -85,6 +85,8 @@ nav.tabs { order: 1; }
 @media (max-width: 760px) {
   .top { flex-wrap: wrap; padding: 8px 8px 8px 16px; }
   .menu-btn { display: grid; }
+  /* "Hours" sits centered in the bar, between the logo and the menu button */
+  .brand .label { position: absolute; left: 50%; top: 33px; transform: translate(-50%, -50%); pointer-events: none; }
   .top .sync { margin-left: auto; }
   .brand { margin-right: 0; }
   .menu { display: none; order: 5; flex-basis: 100%; flex-direction: column; gap: 6px; padding: 8px 8px 6px 0; border-top: 1px solid rgba(16,17,20,.08); margin-top: 4px; }
