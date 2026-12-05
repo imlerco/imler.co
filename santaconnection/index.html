@@ -90,7 +90,8 @@
   .msg-preview b{color:var(--gold)}
 
   /* kids */
-  .kids{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .kids{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media(max-width:1250px){.kids{grid-template-columns:repeat(2,1fr)}}
   @media(max-width:900px){.kids{grid-template-columns:1fr}}
   .kid{background:rgba(0,0,0,.22);border:2px solid var(--line);border-radius:12px;padding:10px 12px;position:relative}
   .kid .name{font-family:var(--title);font-size:32px;color:var(--snow);line-height:1}
@@ -306,6 +307,7 @@
    ================================================== */
 const DEFAULTS = {
   kids: [
+    { name: "Seth",    score: 50, note: "Caught walking too close to a train. Santa is NOT amused." },
     { name: "Kohen",   score: 58, note: "Spotted helping clear the table. Also spotted 'borrowing' extra dessert." },
     { name: "Finnick", score: 44, note: "Bedtime negotiations ran 22 minutes over. Investigation ongoing." },
     { name: "Conrad",  score: 67, note: "Shared toys without being asked. Santa was very impressed." }
@@ -328,7 +330,18 @@ const DEFAULTS = {
 };
 
 const KEY = "buddyDashboard.v1";
-function load(){ try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s) return Object.assign(structuredClone(DEFAULTS), s); }catch(e){} return structuredClone(DEFAULTS); }
+function load(){
+  try{
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if(s){
+      const d = Object.assign(structuredClone(DEFAULTS), s);
+      // add any kids that were added to DEFAULTS after settings were saved
+      DEFAULTS.kids.forEach((k,i) => { if(!d.kids.some(x => x.name === k.name)) d.kids.splice(Math.min(i, d.kids.length), 0, structuredClone(k)); });
+      return d;
+    }
+  }catch(e){}
+  return structuredClone(DEFAULTS);
+}
 function persist(d){ try{ localStorage.setItem(KEY, JSON.stringify(d)); }catch(e){} }
 let DATA = load();
 
