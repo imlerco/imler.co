@@ -28,102 +28,104 @@
     color:var(--snow);font-family:var(--body);overflow-x:hidden;
   }
   #snow{position:fixed;inset:0;pointer-events:none;z-index:50}
-  .wrap{max-width:1500px;margin:0 auto;padding:18px 22px 70px}
+  .wrap{max-width:1500px;margin:0 auto;padding:12px 16px 56px}
 
   /* candy-cane top stripe */
-  .stripe{height:10px;background:repeating-linear-gradient(-45deg,var(--red) 0 14px,var(--snow) 14px 28px);border-radius:6px;margin-bottom:14px;opacity:.9}
+  .stripe{height:7px;background:repeating-linear-gradient(-45deg,var(--red) 0 14px,var(--snow) 14px 28px);border-radius:6px;margin-bottom:10px;opacity:.9}
 
-  header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
-  .brand h1{font-family:var(--title);font-size:clamp(34px,4.6vw,62px);line-height:1;color:var(--gold);text-shadow:0 0 18px rgba(245,196,81,.35),0 3px 0 #6b4a00}
-  .brand .sub{font-family:var(--mono);font-size:13px;letter-spacing:.18em;color:var(--muted);margin-top:6px;text-transform:uppercase}
+  header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand h1{font-family:var(--title);font-size:clamp(28px,3.4vw,46px);line-height:1;color:var(--gold);text-shadow:0 0 18px rgba(245,196,81,.35),0 3px 0 #6b4a00}
+  .brand .sub{font-family:var(--mono);font-size:12px;letter-spacing:.18em;color:var(--muted);margin-top:3px;text-transform:uppercase}
   .brand .sub b{color:var(--red);background:rgba(215,38,61,.12);padding:2px 6px;border-radius:4px}
   .hdr-right{display:flex;gap:12px;flex-wrap:wrap}
-  .chip{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-family:var(--mono);font-size:13px;color:var(--muted);min-width:170px}
-  .chip strong{display:block;color:var(--snow);font-size:20px;margin-top:2px}
+  .chip{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-family:var(--mono);font-size:12px;color:var(--muted);min-width:150px}
+  .chip strong{display:block;color:var(--snow);font-size:17px;margin-top:1px}
   .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint);margin-right:6px;animation:pulse 1.6s infinite}
   @keyframes pulse{50%{opacity:.35}}
 
-  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
-  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:18px 20px;position:relative;overflow:hidden}
-  .card::after{content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
-  .card h2{font-family:var(--mono);font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:8px}
-  .card h2 .ico{font-size:18px}
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:12px 14px;position:relative;overflow:hidden}
+  .card::after{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+  .card h2{font-family:var(--mono);font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  .card h2 .ico{font-size:16px}
   .big{font-family:var(--mono);font-weight:700;font-size:clamp(28px,3vw,44px);line-height:1.05}
   .small{font-size:14px;color:var(--muted);margin-top:6px}
   .gold{color:var(--gold)} .red{color:var(--red)} .mint{color:var(--mint)} .ice{color:var(--ice)}
 
   .s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
   @media(max-width:1100px){.s3,.s4,.s5{grid-column:span 6}.s6,.s7,.s8{grid-column:span 12}}
-  @media(max-width:680px){.s3,.s4,.s5,.s6,.s7,.s8{grid-column:span 12}}
+  @media(max-width:680px){.s3,.s4,.s5,.s6,.s7,.s8{grid-column:span 12}.stats,.elf .stats{grid-template-columns:repeat(2,1fr)}}
 
   /* countdown */
-  .countdown{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px}
-  .cd{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;padding:10px 14px;text-align:center;min-width:92px}
-  .cd .n{font-family:var(--mono);font-weight:700;font-size:clamp(32px,4vw,54px);color:var(--gold)}
+  .countdown{display:flex;gap:10px;flex-wrap:wrap;margin-top:2px}
+  .cd{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:6px 10px;text-align:center;min-width:74px}
+  .cd .n{font-family:var(--mono);font-weight:700;font-size:clamp(26px,3vw,40px);color:var(--gold)}
   .cd .l{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--muted)}
-  .santa-status{margin-top:14px;font-size:17px}
+  .santa-status{margin-top:8px;font-size:15px}
   .santa-status span{color:var(--gold);font-weight:800}
 
   /* bars */
-  .bar{height:16px;background:rgba(0,0,0,.35);border-radius:10px;overflow:hidden;border:1px solid var(--line);margin-top:10px}
+  .bar{height:11px;background:rgba(0,0,0,.35);border-radius:10px;overflow:hidden;border:1px solid var(--line);margin-top:5px}
   .bar > i{display:block;height:100%;border-radius:10px;background:repeating-linear-gradient(-45deg,var(--red) 0 10px,#ff5a6e 10px 20px);transition:width 1.2s ease;animation:slide 1.2s linear infinite;background-size:28px 28px}
   .bar.green > i{background:repeating-linear-gradient(-45deg,#22a06b 0 10px,var(--mint) 10px 20px);background-size:28px 28px}
   .bar.gold > i{background:repeating-linear-gradient(-45deg,#d39a12 0 10px,var(--gold) 10px 20px);background-size:28px 28px}
   .bar.ice > i{background:repeating-linear-gradient(-45deg,#4a9fd8 0 10px,var(--ice) 10px 20px);background-size:28px 28px}
   @keyframes slide{to{background-position:28px 0}}
-  .metric-row{margin-bottom:14px}
-  .metric-row .lbl{display:flex;justify-content:space-between;font-size:15px;font-weight:800}
+  .metric-row{margin-bottom:9px}
+  .metric-row .lbl{display:flex;justify-content:space-between;font-size:14px;font-weight:800}
   .metric-row .lbl em{font-style:normal;font-family:var(--mono);color:var(--gold)}
 
   /* reindeer */
-  .deer{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
-  .deer div{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;font-weight:800}
+  .deer{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:2px}
+  .deer div{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:13px;font-weight:800}
   .deer div small{display:block;font-family:var(--mono);font-size:11px;font-weight:400;margin-top:2px}
   .ok small{color:var(--mint)} .wip small{color:var(--gold)}
   .deer .rudolph{border-color:var(--red)}
 
   /* messages */
-  .envelope{font-size:54px;line-height:1;animation:bob 2.2s ease-in-out infinite;display:inline-block}
+  .envelope{font-size:40px;line-height:1;animation:bob 2.2s ease-in-out infinite;display:inline-block}
   @keyframes bob{50%{transform:translateY(-6px) rotate(-4deg)}}
   .badge{display:inline-block;background:var(--red);color:#fff;font-family:var(--mono);font-weight:700;font-size:22px;border-radius:999px;padding:2px 12px;margin-left:8px;vertical-align:top;box-shadow:0 0 14px rgba(215,38,61,.6);animation:pulse 1.2s infinite}
-  .msg-preview{margin-top:10px;font-family:var(--mono);font-size:13px;background:rgba(0,0,0,.25);border-left:3px solid var(--gold);padding:8px 10px;border-radius:6px;color:var(--snow)}
+  .msg-preview{margin-top:6px;font-family:var(--mono);font-size:13px;background:rgba(0,0,0,.25);border-left:3px solid var(--gold);padding:8px 10px;border-radius:6px;color:var(--snow)}
   .msg-preview b{color:var(--gold)}
 
   /* kids */
-  .kids{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .kids{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
   @media(max-width:900px){.kids{grid-template-columns:1fr}}
-  .kid{background:rgba(0,0,0,.22);border:2px solid var(--line);border-radius:16px;padding:16px;position:relative}
-  .kid .name{font-family:var(--title);font-size:40px;color:var(--snow);line-height:1}
+  .kid{background:rgba(0,0,0,.22);border:2px solid var(--line);border-radius:12px;padding:10px 12px;position:relative}
+  .kid .name{font-family:var(--title);font-size:32px;color:var(--snow);line-height:1}
   .kid .case{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.12em;margin-top:4px}
-  .meter{position:relative;height:22px;border-radius:12px;margin:22px 0 6px;background:linear-gradient(90deg,#3a0a10,var(--red) 25%,#b3742a 50%,#2f9e6a 75%,var(--mint))}
-  .meter .pin{position:absolute;top:-12px;width:4px;height:46px;background:var(--snow);border-radius:3px;box-shadow:0 0 10px #fff;transition:left 1.4s cubic-bezier(.3,1.4,.5,1)}
-  .meter .pin::before{content:"🎅";position:absolute;top:-26px;left:50%;transform:translateX(-50%);font-size:20px}
+  .meter{position:relative;height:14px;border-radius:10px;margin:22px 0 4px;background:linear-gradient(90deg,#3a0a10,var(--red) 25%,#b3742a 50%,#2f9e6a 75%,var(--mint))}
+  .meter .pin{position:absolute;top:-8px;width:4px;height:30px;background:var(--snow);border-radius:3px;box-shadow:0 0 10px #fff;transition:left 1.4s cubic-bezier(.3,1.4,.5,1)}
+  .meter .pin::before{content:"🎅";position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:17px}
   .ends{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted)}
-  .verdict{margin-top:12px;font-weight:800;font-size:17px;padding:8px 10px;border-radius:10px;text-align:center;text-transform:uppercase;letter-spacing:.04em}
+  .verdict{margin-top:8px;font-weight:800;font-size:15px;padding:5px 8px;border-radius:10px;text-align:center;text-transform:uppercase;letter-spacing:.04em}
   .v0{background:rgba(215,38,61,.25);color:#ff8b98;border:1px solid var(--red);animation:pulse 1.4s infinite}
   .v1{background:rgba(215,38,61,.15);color:#ffb0b9;border:1px solid var(--red-dim)}
   .v2{background:rgba(245,196,81,.14);color:var(--gold);border:1px solid #8a6a1c}
   .v3{background:rgba(94,230,168,.12);color:var(--mint);border:1px solid #2a7a55}
   .v4{background:rgba(94,230,168,.22);color:var(--mint);border:1px solid var(--mint)}
-  .kid .note{margin-top:10px;font-size:14px;color:var(--snow);background:rgba(255,255,255,.04);border-radius:8px;padding:8px 10px}
+  .kid .note{margin-top:6px;font-size:13px;color:var(--snow);background:rgba(255,255,255,.04);border-radius:8px;padding:5px 8px}
   .kid .note b{color:var(--gold);font-family:var(--mono);font-size:11px;letter-spacing:.1em;display:block;margin-bottom:2px}
   .stamp{position:absolute;top:12px;right:12px;font-family:var(--mono);font-size:11px;padding:3px 7px;border:2px solid var(--red);color:var(--red);border-radius:6px;transform:rotate(6deg);letter-spacing:.1em}
 
   /* elf stats */
-  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-  .stat{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:12px;padding:12px}
-  .stat .k{font-size:13px;color:var(--muted);font-weight:800}
-  .stat .v{font-family:var(--mono);font-weight:700;font-size:28px;margin-top:2px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .elf .stats{grid-template-columns:repeat(6,1fr)}
+  @media(max-width:1100px){.elf .stats{grid-template-columns:repeat(3,1fr)}}
+  .stat{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+  .stat .k{font-size:12px;color:var(--muted);font-weight:800}
+  .stat .v{font-family:var(--mono);font-weight:700;font-size:22px;margin-top:1px}
   .denied{display:inline-block;font-family:var(--mono);font-size:11px;background:var(--red);color:#fff;padding:2px 6px;border-radius:4px;margin-left:6px;vertical-align:middle;transform:rotate(-4deg)}
 
   /* connection */
   .conn{display:flex;align-items:center;gap:14px}
   .lock{font-size:46px}
-  .radar{width:84px;height:84px;border-radius:50%;border:2px solid var(--mint);position:relative;flex:none;background:radial-gradient(circle,rgba(94,230,168,.15),transparent 70%)}
+  .radar{width:62px;height:62px;border-radius:50%;border:2px solid var(--mint);position:relative;flex:none;background:radial-gradient(circle,rgba(94,230,168,.15),transparent 70%)}
   .radar::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(94,230,168,.55),transparent 30%);animation:spin 2.4s linear infinite}
-  .radar::after{content:"";position:absolute;inset:24px;border-radius:50%;border:1px dashed rgba(94,230,168,.5)}
+  .radar::after{content:"";position:absolute;inset:17px;border-radius:50%;border:1px dashed rgba(94,230,168,.5)}
   @keyframes spin{to{transform:rotate(360deg)}}
-  .kv{font-family:var(--mono);font-size:13px;color:var(--muted);line-height:1.8}
+  .kv{font-family:var(--mono);font-size:12.5px;color:var(--muted);line-height:1.6}
   .kv b{color:var(--snow)}
 
   /* ticker */
@@ -170,7 +172,7 @@
 
   <div class="grid">
     <!-- Countdown -->
-    <section class="card s7">
+    <section class="card s5">
       <h2><span class="ico">⏳</span>Countdown to Sleigh Launch</h2>
       <div class="countdown">
         <div class="cd"><div class="n" id="cdD">0</div><div class="l">DAYS</div></div>
@@ -182,13 +184,26 @@
     </section>
 
     <!-- Messages -->
-    <section class="card s5">
+    <section class="card s4">
       <h2><span class="ico">✉️</span>Unread Messages · Santa → Buddy</h2>
       <div><span class="envelope">💌</span><span class="badge" id="unread">3</span></div>
       <div class="msg-preview"><b>LATEST:</b> <span id="msgSubject"></span></div>
       <div class="small">Priority: <span class="red" style="font-weight:800">URGENT</span> · Encrypted with candy-cane cipher</div>
     </section>
 
+    <!-- Connection / supplies -->
+    <section class="card s3">
+      <h2><span class="ico">🔐</span>South Pole Connection</h2>
+      <div class="conn">
+        <div class="radar"></div>
+        <div class="kv">Status: <b class="mint">SECURE</b><br>Ping: <b id="ping">42ms</b><br>Encryption: <b>Peppermint-256</b><br>Firewall: <b>Gingerbread</b></div>
+      </div>
+      <div style="margin-top:8px" class="kv">
+        Cookie Reserves: <b id="cookies">0</b><br>
+        Milk Supply: <b class="mint">Adequate</b><br>
+        Coal Stockpile: <b class="red" id="coal">0 tons</b>
+      </div>
+    </section>
     <!-- Naughty / Nice -->
     <section class="card s12">
       <h2><span class="ico">📜</span>Naughty / Nice Surveillance Report — Active Cases</h2>
@@ -196,11 +211,11 @@
     </section>
 
     <!-- Workshop -->
-    <section class="card s5">
+    <section class="card s4">
       <h2><span class="ico">🎁</span>Workshop Production</h2>
       <div class="metric-row">
         <div class="lbl">Presents Wrapped <em id="wrappedPct">0%</em></div>
-        <div class="big gold" id="wrapped" style="font-size:30px;margin-top:4px">0</div>
+        <div class="big gold" id="wrapped" style="font-size:24px;margin-top:2px">0</div>
         <div class="bar"><i id="wrappedBar" style="width:0"></i></div>
       </div>
       <div class="metric-row">
@@ -218,13 +233,13 @@
     </section>
 
     <!-- Reindeer -->
-    <section class="card s7">
+    <section class="card s5">
       <h2><span class="ico">🦌</span>Reindeer Readiness · <span id="deerCount" class="gold">0/9</span> Flight-Ready</h2>
       <div class="deer" id="deer"></div>
     </section>
 
     <!-- Sleigh -->
-    <section class="card s4">
+    <section class="card s3">
       <h2><span class="ico">🛷</span>Sleigh Systems</h2>
       <div class="metric-row">
         <div class="lbl">Magic Dust Fuel <em id="fuelPct">0%</em></div>
@@ -238,11 +253,11 @@
         <div class="lbl">Rudolph Nose Brightness <em id="nosePct">0%</em></div>
         <div class="bar"><i id="noseBar" style="width:0"></i></div>
       </div>
-      <div class="small" style="margin-top:12px">Sleigh bells: <b class="mint">tuned</b> · Seat warmers: <b class="mint">ON</b> · GPS: <b class="mint">locked</b></div>
+      <div class="small" style="margin-top:6px">Sleigh bells: <b class="mint">tuned</b> · Seat warmers: <b class="mint">ON</b> · GPS: <b class="mint">locked</b></div>
     </section>
 
     <!-- Elf stats -->
-    <section class="card s5">
+    <section class="card s12 elf">
       <h2><span class="ico">🧝</span>Elf Workstation Stats · Agent Buddy</h2>
       <div class="stats">
         <div class="stat"><div class="k">Hours Worked</div><div class="v gold" id="hours">0</div></div>
@@ -254,19 +269,6 @@
       </div>
     </section>
 
-    <!-- Connection / supplies -->
-    <section class="card s3">
-      <h2><span class="ico">🔐</span>South Pole Connection</h2>
-      <div class="conn">
-        <div class="radar"></div>
-        <div class="kv">Status: <b class="mint">SECURE</b><br>Ping: <b id="ping">42ms</b><br>Encryption: <b>Peppermint-256</b><br>Firewall: <b>Gingerbread</b></div>
-      </div>
-      <div style="margin-top:14px" class="kv">
-        Cookie Reserves: <b id="cookies">0</b><br>
-        Milk Supply: <b class="mint">Adequate</b><br>
-        Coal Stockpile: <b class="red" id="coal">0 tons</b>
-      </div>
-    </section>
   </div>
 </div>
 
