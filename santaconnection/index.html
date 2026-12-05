@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>North Pole Mission Control — Agent Buddy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Space+Mono:wght@400;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#071a12; --panel:#0d2a1d; --panel2:#11382a; --line:#1f5a41;
+    --red:#d7263d; --red-dim:#7a1622; --gold:#f5c451; --snow:#f4f8ff;
+    --mint:#5ee6a8; --ice:#9fd8ff; --muted:#8fb7a3;
+    --title:'Mountains of Christmas',cursive;
+    --mono:'Space Mono',ui-monospace,Menlo,monospace;
+    --body:'Nunito',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{min-height:100%}
+  body{
+    background:
+      radial-gradient(ellipse at top,#123a29 0%,transparent 60%),
+      repeating-linear-gradient(45deg,rgba(255,255,255,.012) 0 12px,transparent 12px 24px),
+      var(--bg);
+    color:var(--snow);font-family:var(--body);overflow-x:hidden;
+  }
+  #snow{position:fixed;inset:0;pointer-events:none;z-index:50}
+  .wrap{max-width:1500px;margin:0 auto;padding:18px 22px 70px}
+
+  /* candy-cane top stripe */
+  .stripe{height:10px;background:repeating-linear-gradient(-45deg,var(--red) 0 14px,var(--snow) 14px 28px);border-radius:6px;margin-bottom:14px;opacity:.9}
+
+  header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+  .brand h1{font-family:var(--title);font-size:clamp(34px,4.6vw,62px);line-height:1;color:var(--gold);text-shadow:0 0 18px rgba(245,196,81,.35),0 3px 0 #6b4a00}
+  .brand .sub{font-family:var(--mono);font-size:13px;letter-spacing:.18em;color:var(--muted);margin-top:6px;text-transform:uppercase}
+  .brand .sub b{color:var(--red);background:rgba(215,38,61,.12);padding:2px 6px;border-radius:4px}
+  .hdr-right{display:flex;gap:12px;flex-wrap:wrap}
+  .chip{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-family:var(--mono);font-size:13px;color:var(--muted);min-width:170px}
+  .chip strong{display:block;color:var(--snow);font-size:20px;margin-top:2px}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint);margin-right:6px;animation:pulse 1.6s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:18px 20px;position:relative;overflow:hidden}
+  .card::after{content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+  .card h2{font-family:var(--mono);font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .card h2 .ico{font-size:18px}
+  .big{font-family:var(--mono);font-weight:700;font-size:clamp(28px,3vw,44px);line-height:1.05}
+  .small{font-size:14px;color:var(--muted);margin-top:6px}
+  .gold{color:var(--gold)} .red{color:var(--red)} .mint{color:var(--mint)} .ice{color:var(--ice)}
+
+  .s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+  @media(max-width:1100px){.s3,.s4,.s5{grid-column:span 6}.s6,.s7,.s8{grid-column:span 12}}
+  @media(max-width:680px){.s3,.s4,.s5,.s6,.s7,.s8{grid-column:span 12}}
+
+  /* countdown */
+  .countdown{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px}
+  .cd{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;padding:10px 14px;text-align:center;min-width:92px}
+  .cd .n{font-family:var(--mono);font-weight:700;font-size:clamp(32px,4vw,54px);color:var(--gold)}
+  .cd .l{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--muted)}
+  .santa-status{margin-top:14px;font-size:17px}
+  .santa-status span{color:var(--gold);font-weight:800}
+
+  /* bars */
+  .bar{height:16px;background:rgba(0,0,0,.35);border-radius:10px;overflow:hidden;border:1px solid var(--line);margin-top:10px}
+  .bar > i{display:block;height:100%;border-radius:10px;background:repeating-linear-gradient(-45deg,var(--red) 0 10px,#ff5a6e 10px 20px);transition:width 1.2s ease;animation:slide 1.2s linear infinite;background-size:28px 28px}
+  .bar.green > i{background:repeating-linear-gradient(-45deg,#22a06b 0 10px,var(--mint) 10px 20px);background-size:28px 28px}
+  .bar.gold > i{background:repeating-linear-gradient(-45deg,#d39a12 0 10px,var(--gold) 10px 20px);background-size:28px 28px}
+  .bar.ice > i{background:repeating-linear-gradient(-45deg,#4a9fd8 0 10px,var(--ice) 10px 20px);background-size:28px 28px}
+  @keyframes slide{to{background-position:28px 0}}
+  .metric-row{margin-bottom:14px}
+  .metric-row .lbl{display:flex;justify-content:space-between;font-size:15px;font-weight:800}
+  .metric-row .lbl em{font-style:normal;font-family:var(--mono);color:var(--gold)}
+
+  /* reindeer */
+  .deer{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+  .deer div{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;font-weight:800}
+  .deer div small{display:block;font-family:var(--mono);font-size:11px;font-weight:400;margin-top:2px}
+  .ok small{color:var(--mint)} .wip small{color:var(--gold)}
+  .deer .rudolph{border-color:var(--red)}
+
+  /* messages */
+  .envelope{font-size:54px;line-height:1;animation:bob 2.2s ease-in-out infinite;display:inline-block}
+  @keyframes bob{50%{transform:translateY(-6px) rotate(-4deg)}}
+  .badge{display:inline-block;background:var(--red);color:#fff;font-family:var(--mono);font-weight:700;font-size:22px;border-radius:999px;padding:2px 12px;margin-left:8px;vertical-align:top;box-shadow:0 0 14px rgba(215,38,61,.6);animation:pulse 1.2s infinite}
+  .msg-preview{margin-top:10px;font-family:var(--mono);font-size:13px;background:rgba(0,0,0,.25);border-left:3px solid var(--gold);padding:8px 10px;border-radius:6px;color:var(--snow)}
+  .msg-preview b{color:var(--gold)}
+
+  /* kids */
+  .kids{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:900px){.kids{grid-template-columns:1fr}}
+  .kid{background:rgba(0,0,0,.22);border:2px solid var(--line);border-radius:16px;padding:16px;position:relative}
+  .kid .name{font-family:var(--title);font-size:40px;color:var(--snow);line-height:1}
+  .kid .case{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.12em;margin-top:4px}
+  .meter{position:relative;height:22px;border-radius:12px;margin:22px 0 6px;background:linear-gradient(90deg,#3a0a10,var(--red) 25%,#b3742a 50%,#2f9e6a 75%,var(--mint))}
+  .meter .pin{position:absolute;top:-12px;width:4px;height:46px;background:var(--snow);border-radius:3px;box-shadow:0 0 10px #fff;transition:left 1.4s cubic-bezier(.3,1.4,.5,1)}
+  .meter .pin::before{content:"🎅";position:absolute;top:-26px;left:50%;transform:translateX(-50%);font-size:20px}
+  .ends{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .verdict{margin-top:12px;font-weight:800;font-size:17px;padding:8px 10px;border-radius:10px;text-align:center;text-transform:uppercase;letter-spacing:.04em}
+  .v0{background:rgba(215,38,61,.25);color:#ff8b98;border:1px solid var(--red);animation:pulse 1.4s infinite}
+  .v1{background:rgba(215,38,61,.15);color:#ffb0b9;border:1px solid var(--red-dim)}
+  .v2{background:rgba(245,196,81,.14);color:var(--gold);border:1px solid #8a6a1c}
+  .v3{background:rgba(94,230,168,.12);color:var(--mint);border:1px solid #2a7a55}
+  .v4{background:rgba(94,230,168,.22);color:var(--mint);border:1px solid var(--mint)}
+  .kid .note{margin-top:10px;font-size:14px;color:var(--snow);background:rgba(255,255,255,.04);border-radius:8px;padding:8px 10px}
+  .kid .note b{color:var(--gold);font-family:var(--mono);font-size:11px;letter-spacing:.1em;display:block;margin-bottom:2px}
+  .stamp{position:absolute;top:12px;right:12px;font-family:var(--mono);font-size:11px;padding:3px 7px;border:2px solid var(--red);color:var(--red);border-radius:6px;transform:rotate(6deg);letter-spacing:.1em}
+
+  /* elf stats */
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .stat{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .stat .k{font-size:13px;color:var(--muted);font-weight:800}
+  .stat .v{font-family:var(--mono);font-weight:700;font-size:28px;margin-top:2px}
+  .denied{display:inline-block;font-family:var(--mono);font-size:11px;background:var(--red);color:#fff;padding:2px 6px;border-radius:4px;margin-left:6px;vertical-align:middle;transform:rotate(-4deg)}
+
+  /* connection */
+  .conn{display:flex;align-items:center;gap:14px}
+  .lock{font-size:46px}
+  .radar{width:84px;height:84px;border-radius:50%;border:2px solid var(--mint);position:relative;flex:none;background:radial-gradient(circle,rgba(94,230,168,.15),transparent 70%)}
+  .radar::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(94,230,168,.55),transparent 30%);animation:spin 2.4s linear infinite}
+  .radar::after{content:"";position:absolute;inset:24px;border-radius:50%;border:1px dashed rgba(94,230,168,.5)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .kv{font-family:var(--mono);font-size:13px;color:var(--muted);line-height:1.8}
+  .kv b{color:var(--snow)}
+
+  /* ticker */
+  .ticker{position:fixed;left:0;right:0;bottom:0;background:var(--red);color:#fff;font-family:var(--mono);font-size:15px;white-space:nowrap;overflow:hidden;z-index:40;border-top:3px solid var(--gold)}
+  .ticker .lab{position:absolute;left:0;top:0;bottom:0;background:var(--gold);color:#3a2600;font-weight:700;padding:10px 14px;z-index:2;letter-spacing:.1em}
+  .ticker .track{display:inline-block;padding:10px 0 10px 100%;animation:tick 70s linear infinite}
+  .ticker .track span{margin-right:60px}
+  @keyframes tick{to{transform:translateX(-100%)}}
+
+  /* settings panel */
+  #settings{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
+  #settings.open{display:flex}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:620px;width:100%;max-height:90vh;overflow:auto}
+  .panel h3{font-family:var(--title);color:var(--gold);font-size:34px;margin-bottom:6px}
+  .panel p{color:var(--muted);font-size:14px;margin-bottom:14px}
+  .panel fieldset{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+  .panel legend{padding:0 6px;font-weight:800;color:var(--gold)}
+  .panel label{display:block;font-size:13px;color:var(--muted);margin:8px 0 4px}
+  .panel input[type=text],.panel input[type=number],.panel textarea{width:100%;background:#061710;border:1px solid var(--line);color:var(--snow);border-radius:8px;padding:8px;font-family:var(--body);font-size:14px}
+  .panel textarea{min-height:90px}
+  .panel input[type=range]{width:100%}
+  .btns{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+  .btns button{font-family:var(--body);font-weight:800;border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
+  .save{background:var(--mint);color:#04210f} .cancel{background:#244a39;color:var(--snow)} .reset{background:transparent;color:var(--muted);margin-right:auto}
+  #gear{position:fixed;right:10px;bottom:52px;z-index:60;opacity:.08;font-size:22px;cursor:pointer;background:none;border:0;color:#fff}
+  #gear:hover{opacity:.6}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+
+<div class="wrap">
+  <div class="stripe"></div>
+  <header>
+    <div class="brand">
+      <h1>North Pole Mission Control</h1>
+      <div class="sub"><b>Top Secret</b> &nbsp;Field Agent: BUDDY · Scout Elf Station #24-12</div>
+    </div>
+    <div class="hdr-right">
+      <div class="chip">North Pole Time<strong id="npTime">--:--:--</strong></div>
+      <div class="chip"><span class="dot"></span>South Pole Link<strong class="mint">SECURE</strong></div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- Countdown -->
+    <section class="card s7">
+      <h2><span class="ico">⏳</span>Countdown to Sleigh Launch</h2>
+      <div class="countdown">
+        <div class="cd"><div class="n" id="cdD">0</div><div class="l">DAYS</div></div>
+        <div class="cd"><div class="n" id="cdH">0</div><div class="l">HOURS</div></div>
+        <div class="cd"><div class="n" id="cdM">0</div><div class="l">MINUTES</div></div>
+        <div class="cd"><div class="n" id="cdS">0</div><div class="l">SECONDS</div></div>
+      </div>
+      <div class="santa-status">Santa's current status: <span id="santaStatus">—</span></div>
+    </section>
+
+    <!-- Messages -->
+    <section class="card s5">
+      <h2><span class="ico">✉️</span>Unread Messages · Santa → Buddy</h2>
+      <div><span class="envelope">💌</span><span class="badge" id="unread">3</span></div>
+      <div class="msg-preview"><b>LATEST:</b> <span id="msgSubject"></span></div>
+      <div class="small">Priority: <span class="red" style="font-weight:800">URGENT</span> · Encrypted with candy-cane cipher</div>
+    </section>
+
+    <!-- Naughty / Nice -->
+    <section class="card s12">
+      <h2><span class="ico">📜</span>Naughty / Nice Surveillance Report — Active Cases</h2>
+      <div class="kids" id="kids"></div>
+    </section>
+
+    <!-- Workshop -->
+    <section class="card s5">
+      <h2><span class="ico">🎁</span>Workshop Production</h2>
+      <div class="metric-row">
+        <div class="lbl">Presents Wrapped <em id="wrappedPct">0%</em></div>
+        <div class="big gold" id="wrapped" style="font-size:30px;margin-top:4px">0</div>
+        <div class="bar"><i id="wrappedBar" style="width:0"></i></div>
+      </div>
+      <div class="metric-row">
+        <div class="lbl">Toys Passing Quality Check <em id="qaPct">0%</em></div>
+        <div class="bar green"><i id="qaBar" style="width:0"></i></div>
+      </div>
+      <div class="metric-row">
+        <div class="lbl">Bows &amp; Ribbons Tied <em id="bowsPct">0%</em></div>
+        <div class="bar gold"><i id="bowsBar" style="width:0"></i></div>
+      </div>
+      <div class="metric-row" style="margin-bottom:0">
+        <div class="lbl">Letters to Santa Read <em id="lettersNum">0</em></div>
+        <div class="bar ice"><i id="lettersBar" style="width:0"></i></div>
+      </div>
+    </section>
+
+    <!-- Reindeer -->
+    <section class="card s7">
+      <h2><span class="ico">🦌</span>Reindeer Readiness · <span id="deerCount" class="gold">0/9</span> Flight-Ready</h2>
+      <div class="deer" id="deer"></div>
+    </section>
+
+    <!-- Sleigh -->
+    <section class="card s4">
+      <h2><span class="ico">🛷</span>Sleigh Systems</h2>
+      <div class="metric-row">
+        <div class="lbl">Magic Dust Fuel <em id="fuelPct">0%</em></div>
+        <div class="bar gold"><i id="fuelBar" style="width:0"></i></div>
+      </div>
+      <div class="metric-row">
+        <div class="lbl">Christmas Spirit (Global) <em id="spiritPct">0%</em></div>
+        <div class="bar"><i id="spiritBar" style="width:0"></i></div>
+      </div>
+      <div class="metric-row" style="margin-bottom:0">
+        <div class="lbl">Rudolph Nose Brightness <em id="nosePct">0%</em></div>
+        <div class="bar"><i id="noseBar" style="width:0"></i></div>
+      </div>
+      <div class="small" style="margin-top:12px">Sleigh bells: <b class="mint">tuned</b> · Seat warmers: <b class="mint">ON</b> · GPS: <b class="mint">locked</b></div>
+    </section>
+
+    <!-- Elf stats -->
+    <section class="card s5">
+      <h2><span class="ico">🧝</span>Elf Workstation Stats · Agent Buddy</h2>
+      <div class="stats">
+        <div class="stat"><div class="k">Hours Worked</div><div class="v gold" id="hours">0</div></div>
+        <div class="stat"><div class="k">Hot Cocoa Cups ☕</div><div class="v" id="cocoa">0</div></div>
+        <div class="stat"><div class="k">Vacation Requests</div><div class="v red"><span id="vacation">0</span><span class="denied">ALL DENIED</span></div></div>
+        <div class="stat"><div class="k">Payroll (Candy Canes) 🍬</div><div class="v mint" id="payroll">0</div></div>
+        <div class="stat"><div class="k">Pranks Pulled</div><div class="v" id="pranks">0</div></div>
+        <div class="stat"><div class="k">Times Almost Touched</div><div class="v red" id="touched">0</div></div>
+      </div>
+    </section>
+
+    <!-- Connection / supplies -->
+    <section class="card s3">
+      <h2><span class="ico">🔐</span>South Pole Connection</h2>
+      <div class="conn">
+        <div class="radar"></div>
+        <div class="kv">Status: <b class="mint">SECURE</b><br>Ping: <b id="ping">42ms</b><br>Encryption: <b>Peppermint-256</b><br>Firewall: <b>Gingerbread</b></div>
+      </div>
+      <div style="margin-top:14px" class="kv">
+        Cookie Reserves: <b id="cookies">0</b><br>
+        Milk Supply: <b class="mint">Adequate</b><br>
+        Coal Stockpile: <b class="red" id="coal">0 tons</b>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="ticker"><div class="lab">LIVE ELF FEED</div><div class="track" id="track"></div></div>
+
+<button id="gear" title="Settings (or press S)">⚙︎</button>
+
+<div id="settings">
+  <div class="panel">
+    <h3>Buddy's Secret Control Panel</h3>
+    <p>Grown-ups only. Changes save in this browser. Press <b>S</b> or tap the faint gear in the corner to open.</p>
+    <div id="kidFields"></div>
+    <fieldset>
+      <legend>Messages &amp; Elf Stats</legend>
+      <label>Unread messages from Santa</label><input type="number" id="fUnread" min="0">
+      <label>Latest message subject</label><input type="text" id="fSubject">
+      <label>Vacation requests (all denied)</label><input type="number" id="fVacation" min="0">
+      <label>Times Buddy was almost touched</label><input type="number" id="fTouched" min="0">
+    </fieldset>
+    <fieldset>
+      <legend>Live Elf Feed (one line each)</legend>
+      <textarea id="fTicker"></textarea>
+    </fieldset>
+    <div class="btns">
+      <button class="reset" id="bReset">Reset to defaults</button>
+      <button class="cancel" id="bCancel">Cancel</button>
+      <button class="save" id="bSave">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ==================================================
+   DEFAULTS — edit here, or press "S" on the page
+   ================================================== */
+const DEFAULTS = {
+  kids: [
+    { name: "Kohen",   score: 58, note: "Spotted helping clear the table. Also spotted 'borrowing' extra dessert." },
+    { name: "Finnick", score: 44, note: "Bedtime negotiations ran 22 minutes over. Investigation ongoing." },
+    { name: "Conrad",  score: 67, note: "Shared toys without being asked. Santa was very impressed." }
+  ],
+  unread: 3,
+  subject: "RE: Your reports on the boys — keep watching closely",
+  vacation: 14,
+  touched: 2,
+  ticker: [
+    "Buddy reports all boys asleep by 9:04 PM",
+    "Mrs. Claus's cookie oven running at 375°F",
+    "Dasher caught snacking on oats again",
+    "Elf union request for longer cocoa breaks: DENIED",
+    "Santa reviewing the latest reports from Agent Buddy",
+    "Sleigh passed its annual safety inspection",
+    "Reminder: do NOT touch the elf — magic is fragile",
+    "Comet beat Cupid in the practice sprint again",
+    "Present-wrapping team switched to the extra-shiny paper"
+  ]
+};
+
+const KEY = "buddyDashboard.v1";
+function load(){ try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s) return Object.assign(structuredClone(DEFAULTS), s); }catch(e){} return structuredClone(DEFAULTS); }
+function persist(d){ try{ localStorage.setItem(KEY, JSON.stringify(d)); }catch(e){} }
+let DATA = load();
+
+/* ---------- date-driven progress (everything climbs toward Christmas) ---------- */
+function xmasTarget(now){
+  let y = now.getFullYear();
+  let t = new Date(y, 11, 24, 18, 0, 0);           // sleigh launches Dec 24, 6 PM
+  if (now > new Date(y, 11, 26)) t = new Date(y+1, 11, 24, 18, 0, 0);
+  return t;
+}
+function progress(now){
+  const t = xmasTarget(now);
+  const start = new Date(t.getFullYear(), 10, 25); // Nov 25
+  return Math.min(1, Math.max(0.03, (now - start) / (t - start)));
+}
+const fmt = n => Math.round(n).toLocaleString();
+const $ = id => document.getElementById(id);
+function setBar(id, pct){ $(id+"Bar").style.width = pct.toFixed(1)+"%"; $(id+"Pct").textContent = Math.floor(pct)+"%"; }
+
+/* ---------- kids ---------- */
+const VERDICTS = [
+  [20, "On the Naughty List", 0],
+  [40, "Coal Risk: HIGH",     1],
+  [60, "Borderline — Under Review", 2],
+  [80, "Trending Nice",       3],
+  [101,"Nice List Confirmed", 4]
+];
+function renderKids(){
+  $("kids").innerHTML = DATA.kids.map((k,i)=>{
+    const v = VERDICTS.find(x => k.score < x[0]);
+    return `<div class="kid">
+      <div class="stamp">CASE #${1224+i*7}</div>
+      <div class="name">${esc(k.name)}</div>
+      <div class="case">MONITORED BY AGENT BUDDY</div>
+      <div class="meter"><div class="pin" style="left:calc(${k.score}% - 2px)"></div></div>
+      <div class="ends"><span>NAUGHTY</span><span>NICE</span></div>
+      <div class="verdict v${v[2]}">${v[1]}</div>
+      <div class="note"><b>BUDDY'S LATEST NOTE</b>${esc(k.note)}</div>
+    </div>`;
+  }).join("");
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+/* ---------- reindeer ---------- */
+const DEER = ["Dasher","Dancer","Prancer","Vixen","Comet","Cupid","Donner","Blitzen","Rudolph"];
+const WIP  = ["Carb-loading on oats","Hoof polishing","Antler tune-up","Flight drills","Harness fitting","Nap (mandatory)"];
+function renderDeer(p, now){
+  const ready = Math.min(9, Math.max(2, Math.ceil(9 * (0.25 + 0.75*p))));
+  const xmasEve = now.getMonth()===11 && now.getDate()>=24;
+  $("deer").innerHTML = DEER.map((d,i)=>{
+    let ok = i < ready;
+    let status = ok ? "✔ FLIGHT READY" : "⏳ " + WIP[(i + now.getDate()) % WIP.length];
+    if (d==="Rudolph"){ ok = xmasEve; status = ok ? "✔ NOSE AT FULL GLOW" : "⏳ Nose calibration"; }
+    return `<div class="${ok?'ok':'wip'} ${d==='Rudolph'?'rudolph':''}">${d}${d==='Rudolph'?' 🔴':''}<small>${status}</small></div>`;
+  }).join("");
+  const count = DEER.filter((d,i)=> d==="Rudolph" ? xmasEve : i<ready).length;
+  $("deerCount").textContent = count + "/9";
+}
+
+/* ---------- santa status ---------- */
+function santaStatus(now, p){
+  if (now >= xmasTarget(now)) return "🛷 AIRBORNE — delivering presents!";
+  const d = now.getDate(), m = now.getMonth();
+  if (m===11 && d===24) return "Loading the sleigh — final checks!";
+  if (m===11 && d>=21) return "Reviewing the list (twice)";
+  if (p > 0.6) return "Final toy quality inspections";
+  if (p > 0.3) return "Supervising the toy assembly line";
+  return "Reading letters by the fire";
+}
+
+/* ---------- main tick ---------- */
+const TOTAL_GIFTS = 2_412_908_771;
+function tick(){
+  const now = new Date();
+  const p = progress(now);
+  const t = xmasTarget(now);
+  let diff = Math.max(0, t - now);
+  $("cdD").textContent = Math.floor(diff/864e5);
+  $("cdH").textContent = String(Math.floor(diff/36e5)%24).padStart(2,"0");
+  $("cdM").textContent = String(Math.floor(diff/6e4)%60).padStart(2,"0");
+  $("cdS").textContent = String(Math.floor(diff/1e3)%60).padStart(2,"0");
+  $("npTime").textContent = now.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  $("santaStatus").textContent = santaStatus(now, p);
+
+  // a little per-second wiggle so numbers feel "live"
+  const sec = (now.getMinutes()*60 + now.getSeconds()) / 3600;
+  const wrappedFrac = Math.min(1, 0.32 + 0.67*p + sec*0.0004);
+  $("wrapped").textContent = fmt(TOTAL_GIFTS * wrappedFrac);
+  setBar("wrapped", wrappedFrac*100);
+  setBar("qa",     Math.min(100, (0.40 + 0.59*p)*100));
+  setBar("bows",   Math.min(100, (0.25 + 0.74*p)*100));
+  setBar("fuel",   Math.min(100, (0.20 + 0.80*p)*100));
+  setBar("spirit", Math.min(100, (0.55 + 0.45*p)*100));
+  setBar("nose",   Math.min(100, (0.30 + 0.70*p)*100));
+  const letters = 900_000_000 * (0.5 + 0.5*p);
+  $("lettersNum").textContent = fmt(letters);
+  $("lettersBar").style.width = (50 + 50*p) + "%";
+
+  // elf stats: grow with time since Dec 1
+  const dec1 = new Date(t.getFullYear(), 11, 1);
+  const hrs = Math.max(0, (now - dec1)/36e5) * 0.9 + 6;
+  $("hours").textContent = fmt(hrs);
+  $("cocoa").textContent = fmt(hrs * 1.6);
+  $("payroll").textContent = fmt(hrs * 3);
+  $("pranks").textContent = Math.max(1, Math.floor((now - dec1)/864e5) + 1);
+  $("vacation").textContent = DATA.vacation;
+  $("touched").textContent = DATA.touched;
+  $("cookies").textContent = fmt(4_800_000 * (1.1 - 0.2*p));
+  $("coal").textContent = fmt(12 + 30*p) + " tons";
+  $("ping").textContent = (30 + Math.floor(Math.random()*25)) + "ms";
+
+  if (now.getSeconds() === 0) renderDeer(p, now);
+}
+
+function renderStatic(){
+  $("unread").textContent = DATA.unread;
+  $("msgSubject").textContent = DATA.subject;
+  renderKids();
+  const items = DATA.ticker.map(t => `<span>🎄 ${esc(t)}</span>`).join("");
+  $("track").innerHTML = items + items;
+  renderDeer(progress(new Date()), new Date());
+}
+
+/* ---------- settings panel ---------- */
+function openSettings(){
+  $("kidFields").innerHTML = DATA.kids.map((k,i)=>`
+    <fieldset><legend>${esc(k.name)}</legend>
+      <label>Name</label><input type="text" id="kN${i}" value="${esc(k.name)}">
+      <label>Naughty ← → Nice: <b id="kV${i}">${k.score}</b></label>
+      <input type="range" min="0" max="100" id="kS${i}" value="${k.score}" oninput="document.getElementById('kV${i}').textContent=this.value">
+      <label>Buddy's note</label><input type="text" id="kT${i}" value="${esc(k.note)}">
+    </fieldset>`).join("");
+  $("fUnread").value = DATA.unread;
+  $("fSubject").value = DATA.subject;
+  $("fVacation").value = DATA.vacation;
+  $("fTouched").value = DATA.touched;
+  $("fTicker").value = DATA.ticker.join("\n");
+  $("settings").classList.add("open");
+}
+function closeSettings(){ $("settings").classList.remove("open"); }
+$("bSave").onclick = () => {
+  DATA.kids = DATA.kids.map((k,i)=>({ name:$("kN"+i).value, score:+$("kS"+i).value, note:$("kT"+i).value }));
+  DATA.unread = +$("fUnread").value || 0;
+  DATA.subject = $("fSubject").value;
+  DATA.vacation = +$("fVacation").value || 0;
+  DATA.touched = +$("fTouched").value || 0;
+  DATA.ticker = $("fTicker").value.split("\n").map(s=>s.trim()).filter(Boolean);
+  persist(DATA); renderStatic(); closeSettings();
+};
+$("bCancel").onclick = closeSettings;
+$("bReset").onclick = () => { try{localStorage.removeItem(KEY);}catch(e){} DATA = structuredClone(DEFAULTS); renderStatic(); closeSettings(); };
+$("gear").onclick = openSettings;
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input,textarea")) return;
+  if (e.key==="s"||e.key==="S") openSettings();
+  if (e.key==="Escape") closeSettings();
+});
+
+/* ---------- snow (in front of everything) ---------- */
+const cv = $("snow"), ctx = cv.getContext("2d");
+let flakes = [], W, H;
+function resize(){
+  W = cv.width = innerWidth * devicePixelRatio; H = cv.height = innerHeight * devicePixelRatio;
+  const n = Math.round((innerWidth*innerHeight)/9000);
+  flakes = Array.from({length:n}, () => mk(true));
+}
+function mk(anyY){
+  const r = (Math.random()*2.2 + 0.8) * devicePixelRatio;
+  return { x:Math.random()*W, y:anyY?Math.random()*H:-10, r, vy:(0.35+Math.random()*0.8)*devicePixelRatio*(r/2.5),
+           ph:Math.random()*6.28, sw:0.3+Math.random()*0.7, a:0.45+Math.random()*0.5 };
+}
+function snow(){
+  ctx.clearRect(0,0,W,H);
+  for (const f of flakes){
+    f.y += f.vy; f.ph += 0.01; f.x += Math.sin(f.ph)*f.sw*devicePixelRatio*0.5;
+    if (f.y > H+10){ Object.assign(f, mk(false)); }
+    ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283);
+    ctx.fillStyle = `rgba(255,255,255,${f.a})`; ctx.fill();
+  }
+  requestAnimationFrame(snow);
+}
+addEventListener("resize", resize);
+
+renderStatic(); tick(); setInterval(tick, 1000);
+resize(); snow();
+</script>
+</body>
+</html>
