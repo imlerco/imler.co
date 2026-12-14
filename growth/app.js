@@ -84,12 +84,27 @@ function readWeekly(rows) {
   };
   const missing = Object.entries(map).filter(([, i]) => i < 0).map(([k]) => k);
   if (missing.length) throw new Error(`The Weekly tab is missing columns: ${missing.join(", ")}.`);
-  return rows.slice(1).map((r) => {
+  // When the hourly sync last ran (Weekly!N2, written by the Apps Script). This, not the page load time,
+  // is how fresh the numbers are.
+  const syncIdx = col("Last auto-update");
+  const lastSync = syncIdx >= 0 && rows[1] ? parseDateTime(rows[1][syncIdx]) : null;
+  const weeks = rows.slice(1).map((r) => {
     const w = { week: parseDate(r[map.week]), note: (r[map.note] || "").trim() };
     FIELDS.forEach((f) => (w[f] = num(r[map[f]])));
     w.hasData = FIELDS.some((f) => w[f] != null);
     return w;
   }).filter((w) => w.week && w.hasData).sort((a, b) => a.week - b.week);
+  weeks.lastSync = lastSync;
+  return weeks;
+}
+
+// "2026-12-13 11:21 PM" or "2026-12-13 23:21:05" -> Date (local time)
+function parseDateTime(s) {
+  const m = String(s || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?)?/i);
+  if (!m) return null;
+  let h = +(m[4] || 0);
+  if (m[6]) h = (h % 12) + (/pm/i.test(m[6]) ? 12 : 0);
+  return new Date(+m[1], +m[2] - 1, +m[3], h, +(m[5] || 0));
 }
 
 function readTargets(rows) {
@@ -444,8 +459,18 @@ async function load() {
     }
     state = { d, ...buildKpis(d) };
     renderSummary(); renderKpis(); renderDetail(); renderFunnel(); renderTrend(); renderCases(); renderWeekly(); renderNotes();
-    const now = new Date();
-    $("refreshed").textContent = `Data loaded ${now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}, ${fmtDateY(now)}`;
+    // Header shows how fresh the data is (the sheet's last sync), not when this page loaded.
+    const sync = DEMO ? null : d.weekly.lastSync;
+    const time = (t) => `${fmtDateY(t)}, ${t.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`;
+    if (DEMO) $("refreshed").textContent = "Sample data";
+    else if (sync) {
+      $("refreshed").textContent = `Data as of ${time(sync)}`;
+      const hours = (Date.now() - sync) / 36e5;
+      if (hours > 3) {
+        banner.hidden = false;
+        banner.textContent = `The data hasn't synced since ${time(sync)}. It normally updates every hour, so the hourly sync may have stopped. Numbers below are from that time.`;
+      }
+    } else $("refreshed").textContent = "Data as of: last sync time not found in the sheet";
   } catch (e) {
     banner.hidden = false; banner.classList.add("error");
     banner.textContent = `The data didn't load. ${e.message || e}`;
