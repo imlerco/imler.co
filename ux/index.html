@@ -57,11 +57,6 @@
     </div>
   </div>
 
-  <div class="reel" aria-hidden="true">
-    <div class="strip" id="stripA"></div>
-    <div class="strip rev" id="stripB"></div>
-  </div>
-
   <div class="hero-foot">
     <span><i class="dot"></i>Open to UX + product roles</span>
     <span>Salt Lake City, Utah</span>
@@ -305,12 +300,6 @@ const UX=[
 const img=p=>`${B}${p[2]}${C}${p[3]}?h=${p[4]}`;
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 
-// hero reel: product work only
-const pick=(arr,n,off)=>Array.from({length:n},(_,i)=>arr[(i*3+off)%arr.length]);
-const reelA=pick(UX.slice(0,22),10,0), reelB=pick(UX.slice(22),10,1);
-const fill=(el,list)=>{const h=list.map(p=>`<img src="${img(p)}" alt="" loading="lazy">`).join('');el.innerHTML=h+h;};
-fill(document.getElementById('stripA'),reelA);fill(document.getElementById('stripB'),reelB);
-
 // archive grid: 15 UX projects not featured above, linked to the full write-ups
 const featured=new Set(["tafi-astra-sdk-avatar-builder","forceusa-website","brawley-lp","daz-studio","install-manager"]);
 document.getElementById('archGrid').innerHTML=UX.filter(p=>!featured.has(p[0])).slice(0,15).map(p=>
@@ -322,6 +311,7 @@ const N=document.getElementById('names');
 N.innerHTML=[...logos,...logos].map(([f,n],i)=>`<span class="logo-item"${i>=logos.length?' aria-hidden="true"':''}><img src="../logo-pngs/${f}.png" alt="${i<logos.length?n:''}" data-name="${n}" loading="lazy" decoding="async"></span>`).join('');
 N.querySelectorAll('img').forEach(im=>im.addEventListener('error',()=>{const t=document.createElement('span');t.className='logo-text';t.textContent=im.dataset.name;im.replaceWith(t);}));
 </script>
+<script src="../hero-particles.js" defer></script>
 <script src="../nav.js" defer></script>
 </body>
 </html>

@@ -61,7 +61,7 @@ img{max-width:100%;display:block}
 section[id]{scroll-margin-top:96px}
 @media (max-width:860px){.nav ul{display:none}}
 
-.hero-copy{text-align:center;max-width:1100px;margin-inline:auto;display:grid;justify-items:center;gap:22px}
+.hero-copy{padding-bottom:clamp(72px,10vw,140px);text-align:center;max-width:1100px;margin-inline:auto;display:grid;justify-items:center;gap:22px}
 .bracket{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute-ink)}
 .bracket b{color:var(--signal-hot);font-weight:500}
 h1{font-family:var(--display);font-weight:800;font-stretch:118%;text-transform:uppercase;letter-spacing:-.035em;line-height:.9;margin:0;font-size:clamp(46px,9.4vw,148px);text-wrap:balance}
@@ -69,10 +69,6 @@ h1 em{font-style:normal;color:transparent;-webkit-text-stroke:1.5px #F4F3EF}
 .hero-sub{max-width:52ch;color:#C9CAD0;font-size:clamp(16px,1.35vw,19px);margin:0}
 .hero-ctas{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 
-.reel{margin:clamp(48px,7vw,88px) calc(-1 * clamp(16px,4vw,56px)) 0;display:grid;gap:12px;transform:rotate(-3deg) scale(1.06);transform-origin:center;padding-bottom:48px}
-.strip{display:flex;gap:12px;width:max-content;animation:slide 70s linear infinite}
-.strip.rev{animation-direction:reverse;animation-duration:85s}
-.strip img{width:clamp(180px,20vw,280px);aspect-ratio:202/158;object-fit:cover;border-radius:10px;background:var(--panel-2)}
 .hero-foot{position:relative;z-index:1;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px 0 22px}
 .hero-foot span{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute-ink)}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#46D38A;margin-right:8px;box-shadow:0 0 0 4px rgba(70,211,138,.15)}
@@ -194,7 +190,7 @@ details[open] .plus{transform:rotate(45deg);background:var(--signal);border-colo
 .copy{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:40px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute-ink)}
 @media (max-width:760px){.foot{grid-template-columns:1fr 1fr}.foot > div:first-child{grid-column:1/-1}}
 
-@media (prefers-reduced-motion:reduce){.strip,.names{animation:none}.card img{transition:none}html{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){.names{animation:none}.card img{transition:none}html{scroll-behavior:auto}}
 
 /* ---------- ARCHIVE GRID ---------- */
 .arch-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--gut)}
