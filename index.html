@@ -410,6 +410,7 @@ N.innerHTML=[...logos,...logos].map(([f,n],i)=>`<span class="logo-item"${i>=logo
 N.querySelectorAll('img').forEach(im=>im.addEventListener('error',()=>{const t=document.createElement('span');t.className='logo-text';t.textContent=im.dataset.name;im.replaceWith(t);}));
 
 </script>
+<script src="hero-particles.js" defer></script>
 <script src="nav.js" defer></script>
 </body>
 </html>
