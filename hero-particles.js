@@ -1,6 +1,8 @@
 // Interactive particle field behind the homepage hero.
-// Dots drift gently around a home point, scatter away from the cursor (or a finger),
-// and spring back. Nearby dots link up with faint lines around the cursor.
+// Dots drift gently around a home point. Near the cursor (or a finger) they light up,
+// lean in slightly and join into constellations: each lit star links to its nearest
+// lit neighbours as a tree, so the lines read as star-chart shapes, not a mesh.
+// The shapes draw in as the cursor arrives and fade as it leaves.
 // A click or tap sends a ripple through the field.
 // Plain canvas 2D, no libraries. Pauses when the hero is off screen or the tab is hidden,
 // and draws a still field for visitors who prefer reduced motion.
@@ -34,50 +36,64 @@
       P.push({hx:hx,hy:hy,x:hx,y:hy,vx:0,vy:0,
         r:Math.random()<.08?1.9:.6+Math.random()*1.1,
         c:Math.random()<.06?LIME:GLOW,
-        a:.25+Math.random()*.55,
+        a:.25+Math.random()*.55,lit:0,
         ph:Math.random()*6.283,sp:.4+Math.random()*.8});
     }
   }
 
   function step(now){
-    var t=(now-t0)/1000, R=W<700?110:160, R2=R*R;
+    var t=(now-t0)/1000, R=W<700?130:190, R2=R*R, M=Math.max(W,H);
     ctx.clearRect(0,0,W,H);
-    for(var k=ripples.length-1;k>=0;k--){ripples[k].r+=9; if(ripples[k].r>Math.max(W,H)) ripples.splice(k,1);}
-    var near=[];
+    for(var k=ripples.length-1;k>=0;k--){ripples[k].r+=9; if(ripples[k].r>M) ripples.splice(k,1);}
+    var lit=[];
     for(var n=0;n<P.length;n++){
       var p=P[n];
       // home point wanders a little so the field never sits dead still
-      var tx=p.hx+Math.sin(t*p.sp+p.ph)*6, ty=p.hy+Math.cos(t*p.sp*.8+p.ph)*6;
-      p.vx+=(tx-p.x)*.012; p.vy+=(ty-p.y)*.012;
+      var tx=p.hx+Math.sin(t*p.sp+p.ph)*6, ty=p.hy+Math.cos(t*p.sp*.8+p.ph)*6, on=0;
       if(mouse.on){
-        var dx=p.x-mouse.x, dy=p.y-mouse.y, d2=dx*dx+dy*dy;
-        if(d2<R2){
-          var d=Math.sqrt(d2)||1, f=(1-d/R); f*=f*2.4;
-          p.vx+=dx/d*f; p.vy+=dy/d*f;
-          near.push(p);
-        }
+        var dx=mouse.x-p.hx, dy=mouse.y-p.hy, d2=dx*dx+dy*dy;
+        if(d2<R2){ on=1-Math.sqrt(d2)/R; tx+=dx*on*.12; ty+=dy*on*.12; }  // lean in toward the cursor
       }
+      p.lit+=((on>0?Math.min(1,on*1.6):0)-p.lit)*(on>0?.12:.05);
+      p.vx+=(tx-p.x)*.012; p.vy+=(ty-p.y)*.012;
       for(var q=0;q<ripples.length;q++){
         var rp=ripples[q], rx=p.x-rp.x, ry=p.y-rp.y, rd=Math.sqrt(rx*rx+ry*ry)||1, band=Math.abs(rd-rp.r);
-        if(band<40){var g=(1-band/40)*rp.s*(1-rp.r/Math.max(W,H)); p.vx+=rx/rd*g; p.vy+=ry/rd*g;}
+        if(band<40){var g=(1-band/40)*rp.s*(1-rp.r/M); p.vx+=rx/rd*g; p.vy+=ry/rd*g;}
       }
       p.vx*=.88; p.vy*=.88; p.x+=p.vx; p.y+=p.vy;
-      var sp=Math.min(1,Math.sqrt(p.vx*p.vx+p.vy*p.vy)/4);
-      var c=p.c, a=Math.min(1,p.a+sp*.6);
-      ctx.fillStyle='rgba('+c[0]+','+c[1]+','+c[2]+','+a+')';
-      ctx.beginPath(); ctx.arc(p.x,p.y,p.r+sp*1.2,0,6.283); ctx.fill();
+      if(p.lit>.02) lit.push(p);
     }
-    // faint links between the dots around the cursor
-    if(near.length>1){
-      ctx.lineWidth=.7;
-      var L=70, L2=L*L;
-      for(var a1=0;a1<near.length;a1++)for(var b1=a1+1;b1<near.length;b1++){
-        var A=near[a1],B=near[b1],lx=A.x-B.x,ly=A.y-B.y,l2=lx*lx+ly*ly;
-        if(l2<L2){
-          ctx.strokeStyle='rgba('+GLOW[0]+','+GLOW[1]+','+GLOW[2]+','+(.28*(1-l2/L2))+')';
+    // constellations: a minimum spanning tree over the lit stars, skipping long links,
+    // so each cluster becomes a branching star-chart figure
+    if(lit.length>1){
+      var L=W<700?80:95, L2=L*L, inT=[], best=[], from=[], i, j;
+      for(i=0;i<lit.length;i++){inT[i]=false;best[i]=Infinity;from[i]=-1;}
+      ctx.lineWidth=1; ctx.lineCap='round';
+      for(var c=0;c<lit.length;c++){
+        // start a new figure from any star not yet placed
+        var u=-1;
+        for(i=0;i<lit.length;i++) if(!inT[i]&&(u<0||best[i]<best[u])) u=i;
+        inT[u]=true;
+        if(from[u]>=0&&best[u]<L2){
+          var A=lit[u],B=lit[from[u]], a=Math.min(A.lit,B.lit)*(1-best[u]/L2*.5);
+          ctx.strokeStyle='rgba('+GLOW[0]+','+GLOW[1]+','+GLOW[2]+','+(.55*a)+')';
           ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke();
         }
+        for(j=0;j<lit.length;j++) if(!inT[j]){
+          var ex=lit[u].x-lit[j].x, ey=lit[u].y-lit[j].y, e2=ex*ex+ey*ey;
+          if(e2<best[j]){best[j]=e2;from[j]=u;}
+        }
       }
+    }
+    for(n=0;n<P.length;n++){
+      p=P[n];
+      var c2=p.c, al=Math.min(1,p.a+p.lit*.6), rr=p.r+p.lit*1.1;
+      if(p.lit>.3){ // soft halo on the brightest stars
+        ctx.fillStyle='rgba('+c2[0]+','+c2[1]+','+c2[2]+','+(p.lit*.12)+')';
+        ctx.beginPath(); ctx.arc(p.x,p.y,rr*3.2,0,6.283); ctx.fill();
+      }
+      ctx.fillStyle='rgba('+c2[0]+','+c2[1]+','+c2[2]+','+al+')';
+      ctx.beginPath(); ctx.arc(p.x,p.y,rr,0,6.283); ctx.fill();
     }
     if(running) raf=requestAnimationFrame(step);
   }
